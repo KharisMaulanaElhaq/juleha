@@ -8,11 +8,13 @@ use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\DataRequestController;
 use App\Http\Controllers\LayananBiayaController;
 use App\Http\Controllers\LegalDocumentPublicController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\Participant\AttendanceScanController;
 use App\Http\Controllers\Participant\CertificateController;
 use App\Http\Controllers\Participant\DashboardController;
 use App\Http\Controllers\Participant\EnrollmentController;
 use App\Http\Controllers\Participant\EventMaterialController;
+use App\Http\Controllers\Participant\PaymentController;
 use App\Http\Controllers\Participant\PrivacyDataController;
 use App\Http\Controllers\Participant\ProfileController;
 use App\Http\Controllers\RegistrationController;
@@ -230,7 +232,23 @@ Route::middleware(['auth', 'participant'])->group(function () {
     Route::post('/dashboard/privasi-data/persetujuan/tarik', [PrivacyDataController::class, 'withdraw'])->name('participant.privacy.withdraw');
     Route::get('/dashboard/privasi-data/unduh-json', [PrivacyDataController::class, 'downloadJson'])->name('participant.privacy.download');
     Route::get('/dashboard/hak-data', [DataRequestController::class, 'portalCreate'])->name('data-rights.portal');
+
+    // Pembayaran Kegiatan Online (Midtrans Snap)
+    Route::get('/dashboard/pembayaran/{order_id}', [PaymentController::class, 'show'])->name('participant.payment.show');
+    Route::post('/dashboard/pembayaran/{order_id}/cek-status', [PaymentController::class, 'checkStatus'])
+        ->middleware('throttle:15,1')
+        ->name('participant.payment.check-status');
+    Route::post('/dashboard/pembayaran/{order_id}/batal', [PaymentController::class, 'cancel'])
+        ->middleware('throttle:10,1')
+        ->name('participant.payment.cancel');
 });
+
+// ==========================================
+// WEBHOOK NOTIFIKASI MIDTRANS
+// ==========================================
+Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handleNotification'])
+    ->middleware('throttle:60,1')
+    ->name('midtrans.notification');
 
 // ==========================================
 // VERIFIKASI PUBLIK CATATAN SERTIFIKAT DPD

@@ -97,6 +97,11 @@ class Event extends Model
         return $this->hasMany(Certificate::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function effectiveEndsAt(): ?Carbon
     {
         if ($this->ends_at) {
@@ -116,16 +121,25 @@ class Event extends Model
     }
 
     /**
-     * Hitung kursi terpakai = pendaftaran berstatus Menunggu, Aktif, dan Selesai (status Ditolak tidak dihitung).
+     * Hitung kursi terpakai = pendaftaran berstatus Menunggu, Aktif, dan Selesai,
+     * serta MenungguPembayaran yang masih aktif belum kedaluwarsa.
      */
     public function usedSeats(): int
     {
         $enrollmentCount = $this->enrollments()
-            ->whereIn('status', [
-                EnrollmentStatus::Menunggu,
-                EnrollmentStatus::Aktif,
-                EnrollmentStatus::Selesai,
-            ])
+            ->where(function ($query) {
+                $query->whereIn('status', [
+                    EnrollmentStatus::Menunggu,
+                    EnrollmentStatus::Aktif,
+                    EnrollmentStatus::Selesai,
+                ])->orWhere(function ($q) {
+                    $q->where('status', EnrollmentStatus::MenungguPembayaran)
+                        ->whereHas('payments', function ($p) {
+                            $p->where('status', 'pending')
+                                ->where('expires_at', '>', now());
+                        });
+                });
+            })
             ->count();
 
         $legacyCount = $this->registrations()

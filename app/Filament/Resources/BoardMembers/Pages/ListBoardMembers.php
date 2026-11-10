@@ -47,7 +47,7 @@ class ListBoardMembers extends ListRecords
                     $service = app(BoardMemberPhotoService::class);
 
                     try {
-                        $filePath = storage_path('app/' . $data['zip_file']);
+                        $filePath = storage_path('app/'.$data['zip_file']);
                         if (! file_exists($filePath)) {
                             throw new \RuntimeException('Berkas ZIP tidak ditemukan di server.');
                         }
@@ -64,7 +64,7 @@ class ListBoardMembers extends ListRecords
                             $body .= " ({$unmatchedCount} berkas foto tidak cocok dengan nama pengurus aktif).";
                         }
                         if ($errorCount > 0) {
-                            $body .= " ({$errorCount} gagal diproses: " . implode(', ', array_slice($result['errors'], 0, 3)) . ').';
+                            $body .= " ({$errorCount} gagal diproses: ".implode(', ', array_slice($result['errors'], 0, 3)).').';
                         }
 
                         Notification::make()

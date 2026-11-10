@@ -37,6 +37,13 @@ class EnrollmentService
             throw new DomainException($preState->rejectionMessage());
         }
 
+        // 2b. Kegiatan berbayar (fee > 0) wajib didukung gateway pembayaran aktif
+        $isPaid = filled($event->fee) && (int) $event->fee > 0;
+        $paymentService = app(PaymentService::class);
+        if ($isPaid && ! $paymentService->isPaymentEnabled()) {
+            throw new DomainException('Pendaftaran kegiatan berbayar sementara belum dapat diproses.');
+        }
+
         // 3. Validasi profil dan NIK
         $profile = $user->profile;
         if (! $profile || empty($profile->nik)) {
@@ -80,15 +87,23 @@ class EnrollmentService
                 throw new DomainException('Anda sudah terdaftar pada kegiatan ini.');
             }
 
+            $isPaidEvent = filled($lockedEvent->fee) && (int) $lockedEvent->fee > 0;
+            $initialStatus = $isPaidEvent ? EnrollmentStatus::MenungguPembayaran : EnrollmentStatus::Menunggu;
+
             $enrollment = Enrollment::create([
                 'user_id' => $user->id,
                 'event_id' => $lockedEvent->id,
-                'status' => EnrollmentStatus::Menunggu,
+                'status' => $initialStatus,
                 'statement_agreed' => $statementAgreed,
                 'statement_agreed_at' => $statementAgreed ? now() : null,
             ]);
 
-            $this->notifyAdmin($enrollment);
+            if ($isPaidEvent) {
+                $paymentService = app(PaymentService::class);
+                $paymentService->createPayment($enrollment, $user, $lockedEvent);
+            } else {
+                $this->notifyAdmin($enrollment);
+            }
 
             return $enrollment;
         });

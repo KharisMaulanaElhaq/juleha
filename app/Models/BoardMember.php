@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\BoardMemberPhotoService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class BoardMember extends Model
 {
@@ -51,7 +53,7 @@ class BoardMember extends Model
         static::saving(function (BoardMember $member) {
             if ($member->isInstitution()) {
                 if ($member->photo) {
-                    app(\App\Services\BoardMemberPhotoService::class)->deletePhotoFiles($member->photo);
+                    app(BoardMemberPhotoService::class)->deletePhotoFiles($member->photo);
                 }
                 $member->photo = null;
                 $member->photo_consent_at = null;
@@ -63,14 +65,14 @@ class BoardMember extends Model
             if ($member->isDirty('photo')) {
                 $originalPhoto = $member->getOriginal('photo');
                 if (! empty($originalPhoto) && $originalPhoto !== $member->photo) {
-                    app(\App\Services\BoardMemberPhotoService::class)->deletePhotoFiles($originalPhoto);
+                    app(BoardMemberPhotoService::class)->deletePhotoFiles($originalPhoto);
                 }
             }
         });
 
         static::deleting(function (BoardMember $member) {
             if ($member->photo) {
-                app(\App\Services\BoardMemberPhotoService::class)->deletePhotoFiles($member->photo);
+                app(BoardMemberPhotoService::class)->deletePhotoFiles($member->photo);
             }
         });
     }
@@ -101,18 +103,18 @@ class BoardMember extends Model
             return null;
         }
 
-        $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
+        $publicDisk = Storage::disk('public');
 
         if ($publicDisk->exists($this->photo)) {
             return $this->photo;
         }
 
-        if ($publicDisk->exists('board-members/main/' . $this->photo)) {
-            return 'board-members/main/' . $this->photo;
+        if ($publicDisk->exists('board-members/main/'.$this->photo)) {
+            return 'board-members/main/'.$this->photo;
         }
 
-        if ($publicDisk->exists('board-members/' . $this->photo)) {
-            return 'board-members/' . $this->photo;
+        if ($publicDisk->exists('board-members/'.$this->photo)) {
+            return 'board-members/'.$this->photo;
         }
 
         return null;
@@ -140,7 +142,7 @@ class BoardMember extends Model
             return null;
         }
 
-        return app(\App\Services\BoardMemberPhotoService::class)->getThumbPath($resolved);
+        return app(BoardMemberPhotoService::class)->getThumbPath($resolved);
     }
 
     public function getPhotoUrlAttribute(): ?string
@@ -150,9 +152,9 @@ class BoardMember extends Model
             return null;
         }
 
-        $version = $this->photo_version ? '?v=' . $this->photo_version : '';
+        $version = $this->photo_version ? '?v='.$this->photo_version : '';
 
-        return asset('storage/' . $resolved) . $version;
+        return asset('storage/'.$resolved).$version;
     }
 
     public function getThumbUrlAttribute(): ?string
@@ -163,11 +165,11 @@ class BoardMember extends Model
         }
 
         $thumb = $this->thumb_path;
-        $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
+        $publicDisk = Storage::disk('public');
         $actualPath = ($thumb && $publicDisk->exists($thumb)) ? $thumb : $resolved;
-        $version = $this->photo_version ? '?v=' . $this->photo_version : '';
+        $version = $this->photo_version ? '?v='.$this->photo_version : '';
 
-        return asset('storage/' . $actualPath) . $version;
+        return asset('storage/'.$actualPath).$version;
     }
 
     public function getPhotoSrcsetAttribute(): ?string

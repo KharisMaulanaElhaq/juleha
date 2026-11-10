@@ -387,7 +387,7 @@ class BoardMemberPhotoService
             throw new \RuntimeException('Ekstensi PHP ZipArchive tidak aktif.');
         }
 
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($zipFilePath) !== true) {
             throw new \RuntimeException('Gagal membuka berkas ZIP. Pastikan berkas ZIP tidak rusak.');
         }

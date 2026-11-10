@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/masuk');
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/notification',
+        ]);
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);

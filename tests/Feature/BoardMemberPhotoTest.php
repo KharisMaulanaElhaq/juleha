@@ -7,8 +7,6 @@ use App\Models\User;
 use App\Policies\BoardMemberPolicy;
 use App\Services\BoardMemberPhotoService;
 use Database\Seeders\BoardMemberSeeder;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\TextInput;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
@@ -36,7 +34,7 @@ class BoardMemberPhotoTest extends TestCase
         $blue = imagecolorallocate($image, 30, 144, 255);
         imagefill($image, 0, 0, $blue);
 
-        $tempPath = tempnam(sys_get_temp_dir(), 'test_img_') . '.' . $format;
+        $tempPath = tempnam(sys_get_temp_dir(), 'test_img_').'.'.$format;
         match ($format) {
             'jpeg', 'jpg' => imagejpeg($image, $tempPath, 90),
             'png' => imagepng($image, $tempPath, 8),
@@ -131,7 +129,7 @@ class BoardMemberPhotoTest extends TestCase
         $service = app(BoardMemberPhotoService::class);
 
         // Berkas teks disamarkan jadi gambar
-        $fakeImg = tempnam(sys_get_temp_dir(), 'fake_') . '.jpg';
+        $fakeImg = tempnam(sys_get_temp_dir(), 'fake_').'.jpg';
         file_put_contents($fakeImg, 'Ini bukan berkas gambar sungguhan melainkan teks rahasia.');
 
         try {
@@ -145,8 +143,8 @@ class BoardMemberPhotoTest extends TestCase
         }
 
         // Berkas gambar rusak (corrupted binary)
-        $corruptImg = tempnam(sys_get_temp_dir(), 'corrupt_') . '.jpg';
-        file_put_contents($corruptImg, "\xFF\xD8\xFF\xE0" . substr(random_bytes(32), 0, 16));
+        $corruptImg = tempnam(sys_get_temp_dir(), 'corrupt_').'.jpg';
+        file_put_contents($corruptImg, "\xFF\xD8\xFF\xE0".substr(random_bytes(32), 0, 16));
 
         try {
             $service->processAndStore($corruptImg);

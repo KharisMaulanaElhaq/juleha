@@ -155,6 +155,10 @@ class ManageSettings extends Page implements HasForms
             'privacy_officer_name' => $allSettings['privacy_officer_name'] ?? '',
             'privacy_contact_email' => $allSettings['privacy_contact_email'] ?? '',
 
+            'midtrans_enabled' => ($allSettings['midtrans_enabled'] ?? '0') === '1',
+            'payment_expiry_hours' => (string) ($allSettings['payment_expiry_hours'] ?? '24'),
+            'payment_service_fee' => (string) ($allSettings['payment_service_fee'] ?? ''),
+            'payment_auto_accept' => false,
             'payment_service_fee_percent' => (string) ($allSettings['payment_service_fee_percent'] ?? '3.00'),
             'payment_service_fee_cap' => (string) ($allSettings['payment_service_fee_cap'] ?? ''),
         ]);
@@ -550,8 +554,58 @@ class ManageSettings extends Page implements HasForms
                         Tab::make('Pengaturan Pembayaran')
                             ->icon('heroicon-o-credit-card')
                             ->schema([
+                                Placeholder::make('sandbox_mode_badge')
+                                    ->hidden(fn () => config('services.midtrans.env') !== 'sandbox')
+                                    ->content(new HtmlString('
+                                        <div class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/50 p-4 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
+                                            <div class="shrink-0 font-bold uppercase tracking-wide bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-100 px-2.5 py-1 rounded-md text-[11px]">
+                                                MODE UJI (Sandbox), tidak ada uang sungguhan
+                                            </div>
+                                            <p class="mt-0.5">
+                                                Gerbang pembayaran saat ini beroperasi pada lingkungan Sandbox Midtrans. Transaksi pendaftaran menggunakan kartu atau VA simulator, tanpa mutasi uang sungguhan. Penanda ini otomatis disembunyikan di lingkungan produksi.
+                                            </p>
+                                        </div>
+                                    '))
+                                    ->columnSpanFull(),
+
+                                Section::make('Gerbang Pembayaran Midtrans Snap')
+                                    ->description('Pengaturan status aktivasi pembayaran online dan masa berlaku pesanan.')
+                                    ->icon('heroicon-o-credit-card')
+                                    ->columns(2)
+                                    ->schema([
+                                        Toggle::make('midtrans_enabled')
+                                            ->label('Aktifkan Pembayaran Online (Midtrans)')
+                                            ->helperText('Bila dinonaktifkan, tombol bayar tidak muncul dan kegiatan berbiaya tidak dapat dibuka pendaftarannya (pesan netral).')
+                                            ->default(false)
+                                            ->columnSpan(1),
+
+                                        TextInput::make('payment_expiry_hours')
+                                            ->label('Batas Waktu Pembayaran (Jam)')
+                                            ->numeric()
+                                            ->default('24')
+                                            ->placeholder('24')
+                                            ->helperText('Durasi batas waktu sebelum pesanan kedaluwarsa dan kursi pendaftaran dilepas (default: 24 jam).')
+                                            ->required()
+                                            ->columnSpan(1),
+
+                                        TextInput::make('payment_service_fee')
+                                            ->label('Biaya Layanan Tetap (Rupiah, Opsional)')
+                                            ->numeric()
+                                            ->placeholder('Kosongkan jika menggunakan persentase')
+                                            ->helperText('Jika diisi angka > 0, nominal tetap ini digunakan. Jika kosong atau 0, sistem menggunakan persentase di bawah.')
+                                            ->nullable()
+                                            ->columnSpan(1),
+
+                                        Toggle::make('payment_auto_accept')
+                                            ->label('Terima Otomatis Pendaftaran Setelah Lunas')
+                                            ->default(false)
+                                            ->disabled()
+                                            ->helperText('DINONAKTIFKAN: Sesuai Keputusan Pengurus, pendaftaran yang lunas TIDAK otomatis diterima. Status beralih ke "Menunggu diperiksa" untuk verifikasi manual panitia.')
+                                            ->columnSpan(1),
+                                    ]),
+
                                 Section::make('Biaya Layanan Pembayaran Online (Midtrans)')
-                                    ->description('Konfigurasi biaya layanan pembayaran yang ditanggung oleh peserta untuk pendaftaran kegiatan online.')
+                                    ->description('Konfigurasi persentase biaya layanan pembayaran yang ditanggung peserta.')
                                     ->icon('heroicon-o-banknotes')
                                     ->columns(2)
                                     ->schema([
@@ -560,7 +614,7 @@ class ManageSettings extends Page implements HasForms
                                             ->numeric()
                                             ->default('3.00')
                                             ->placeholder('3.00')
-                                            ->helperText('Default 3,00 (3% dari biaya pendaftaran kegiatan, dihitung dan dibulatkan ke atas ke Rupiah penuh oleh server).')
+                                            ->helperText('Default 3,00 (3% dari biaya pendaftaran kegiatan, dibulatkan ke atas ke Rupiah penuh oleh server).')
                                             ->required()
                                             ->columnSpan(1),
 
@@ -584,6 +638,41 @@ class ManageSettings extends Page implements HasForms
                                                         <li>Biaya layanan yang melebihi biaya transaksi sebenarnya menjadi pemasukan resmi DPD yang harus dicatat dalam pembukuan organisasi dan dijelaskan secara terbuka dalam dokumen <strong>Kebijakan Pembayaran</strong>.</li>
                                                         <li>Seluruh pembayaran online semata-mata untuk biaya pendaftaran jasa pelatihan/sertifikasi kegiatan resmi DPD JULEHA Brebes. Tidak ada transaksi penjualan hewan.</li>
                                                     </ul>
+                                                </div>
+                                            '))
+                                            ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Konfigurasi URL Dasbor Midtrans')
+                                    ->description('Salin URL ini ke dasbor resmi Midtrans pada menu Settings > Configuration.')
+                                    ->icon('heroicon-o-link')
+                                    ->schema([
+                                        Placeholder::make('midtrans_urls')
+                                            ->label('Tautan Integrasi Sistem')
+                                            ->content(fn () => new HtmlString('
+                                                <div class="space-y-3 text-xs">
+                                                    <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                                        <span class="font-bold text-gray-700 dark:text-gray-300 block mb-1">Notification URL (Webhook):</span>
+                                                        <code class="font-mono text-purple-700 dark:text-purple-400 select-all">'.e(url('/midtrans/notification')).'</code>
+                                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">* Wajib menggunakan protokol HTTPS, bersifat publik, dan tidak menghasilkan redirect (301/302).</p>
+                                                    </div>
+                                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                                        <div class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                                            <span class="font-semibold text-gray-700 dark:text-gray-300 block">Finish Redirect URL:</span>
+                                                            <code class="font-mono text-purple-700 dark:text-purple-400 text-[11px] select-all">'.e(url('/dashboard')).'</code>
+                                                        </div>
+                                                        <div class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                                            <span class="font-semibold text-gray-700 dark:text-gray-300 block">Unfinish Redirect URL:</span>
+                                                            <code class="font-mono text-purple-700 dark:text-purple-400 text-[11px] select-all">'.e(url('/dashboard')).'</code>
+                                                        </div>
+                                                        <div class="p-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                                            <span class="font-semibold text-gray-700 dark:text-gray-300 block">Error Redirect URL:</span>
+                                                            <code class="font-mono text-purple-700 dark:text-purple-400 text-[11px] select-all">'.e(url('/dashboard')).'</code>
+                                                        </div>
+                                                    </div>
+                                                    <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200">
+                                                        <strong>Pemberitahuan Rekening:</strong> Rekening bank penerima pencairan dana (payout) harus atas nama resmi organisasi DPD JULEHA Brebes dan dikonfigurasikan langsung di portal Dasbor Midtrans. Aplikasi ini tidak pernah mencatat atau menyimpan nomor rekening bank pengurus.
+                                                    </div>
                                                 </div>
                                             '))
                                             ->columnSpanFull(),
@@ -721,6 +810,10 @@ class ManageSettings extends Page implements HasForms
         Setting::set('privacy_contact_email', trim($state['privacy_contact_email'] ?? ''), 'privacy');
 
         // 11. Simpan Pengaturan Pembayaran & Biaya Layanan
+        Setting::set('midtrans_enabled', ! empty($state['midtrans_enabled']) ? '1' : '0', 'payment');
+        Setting::set('payment_expiry_hours', (string) ($state['payment_expiry_hours'] ?? '24'), 'payment');
+        Setting::set('payment_service_fee', trim($state['payment_service_fee'] ?? ''), 'payment');
+        Setting::set('payment_auto_accept', '0', 'payment');
         Setting::set('payment_service_fee_percent', trim($state['payment_service_fee_percent'] ?? '3.00'), 'payment');
         Setting::set('payment_service_fee_cap', trim($state['payment_service_fee_cap'] ?? ''), 'payment');
 

@@ -378,7 +378,7 @@ class EventFeeAndPaymentComplianceTest extends TestCase
             'type' => EventType::Bimtek,
             'status' => 'open',
             'quota' => 30,
-            'fee' => 500000,
+            'fee' => 0,
             'requirements' => 'Data diri (nama dan NIK) sesuai KTP; siap secara fisik dan mental.',
             'starts_at' => now()->addDays(12),
             'location' => 'Brebes',

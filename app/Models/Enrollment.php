@@ -6,6 +6,7 @@ use App\Enums\EnrollmentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enrollment extends Model
@@ -45,8 +46,28 @@ class Enrollment extends Model
         return $this->hasOne(Certificate::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
     public function isActive(): bool
     {
         return $this->status === EnrollmentStatus::Aktif;
+    }
+
+    public function isWaitingPayment(): bool
+    {
+        return $this->status === EnrollmentStatus::MenungguPembayaran;
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->status === EnrollmentStatus::Kedaluwarsa;
     }
 }

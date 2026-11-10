@@ -257,6 +257,14 @@
                                 <i data-lucide="message-circle" class="w-4 h-4"></i>
                                 <span>Tanya Jadwal Biaya via WhatsApp</span>
                             </a>
+                        @elseif($event->hasFixedFee() && ! app(\App\Services\PaymentService::class)->isPaymentEnabled())
+                            <div class="p-3.5 bg-white/10 border border-white/20 rounded-xl text-center text-xs text-slate-200 mb-3 leading-relaxed">
+                                Pendaftaran untuk kegiatan ini sementara belum dapat diproses. Silakan hubungi sekretariat panitia untuk informasi lebih lanjut.
+                            </div>
+                            <button type="button" disabled class="w-full py-3 px-4 rounded-xl text-xs font-semibold bg-white/10 text-slate-400 cursor-not-allowed flex items-center justify-center gap-2 border border-white/15 mb-2.5">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                                <span>Pendaftaran Belum Dibuka</span>
+                            </button>
                         @else
                             <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3.5 text-center flex items-center gap-2 shadow-lg">
                                 <span>Isi Formulir Pendaftaran</span>

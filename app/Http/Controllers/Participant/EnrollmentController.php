@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Participant;
 
+use App\Enums\EnrollmentStatus;
 use App\Enums\EventType;
 use App\Http\Controllers\Controller;
 use App\Models\Consent;
@@ -31,6 +32,12 @@ class EnrollmentController extends Controller
         // 1. Cek status pendaftaran kegiatan (finished, closed, deadline_passed, full, open)
         if (! $event->canRegister()) {
             return redirect()->route('bimtek.show', $event->slug)->with('error', $event->registrationStateMessage());
+        }
+
+        // 1b. Cek kegiatan berbayar memerlukan gateway pembayaran aktif
+        if (filled($event->fee) && (int) $event->fee > 0 && ! $this->paymentService->isPaymentEnabled()) {
+            return redirect()->route('bimtek.show', $event->slug)
+                ->with('info', 'Pendaftaran untuk kegiatan ini sementara belum dapat diproses.');
         }
 
         if (! Auth::check()) {
@@ -122,7 +129,15 @@ class EnrollmentController extends Controller
         ]);
 
         try {
-            $this->enrollmentService->enroll($user, $event, true);
+            $enrollment = $this->enrollmentService->enroll($user, $event, true);
+
+            if ($enrollment->status === EnrollmentStatus::MenungguPembayaran) {
+                $payment = $enrollment->payment;
+                if ($payment) {
+                    return redirect()->route('participant.payment.show', $payment->order_id)
+                        ->with('info', 'Pendaftaran berhasil dikirim. Silakan selesaikan pembayaran biaya pendaftaran Anda.');
+                }
+            }
 
             return redirect()->route('dashboard')->with('success', 'Pendaftaran kegiatan berhasil dikirim! Status saat ini: Menunggu Konfirmasi panitia DPD JULEHA Brebes.');
         } catch (DomainException|Exception $e) {

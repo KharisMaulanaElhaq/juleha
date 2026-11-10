@@ -48,4 +48,11 @@ return [
         'app_id' => env('GOOGLE_PICKER_APP_ID'),
     ],
 
+    'midtrans' => [
+        'env' => env('MIDTRANS_ENV', 'sandbox'),
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
+    ],
+
 ];

@@ -408,6 +408,16 @@
                                             <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                                             <span>Menunggu diperiksa</span>
                                         </span>
+                                    @elseif($en->status === \App\Enums\EnrollmentStatus::MenungguPembayaran)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                                            <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                                            <span>Menunggu pembayaran</span>
+                                        </span>
+                                    @elseif($en->status === \App\Enums\EnrollmentStatus::Kedaluwarsa)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold portal-badge-neutral">
+                                            <i data-lucide="clock-alert" class="w-3.5 h-3.5"></i>
+                                            <span>Kedaluwarsa</span>
+                                        </span>
                                     @elseif($en->status === \App\Enums\EnrollmentStatus::Ditolak)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold portal-badge-danger">
                                             <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
@@ -451,7 +461,13 @@
                                     Sudah hadir {{ $stats['hadir_count'] }} dari {{ $stats['total_sessions'] }} pertemuan
                                 </span>
 
-                                @if($en->status === \App\Enums\EnrollmentStatus::Aktif || $en->status === \App\Enums\EnrollmentStatus::Selesai)
+                                @if($en->status === \App\Enums\EnrollmentStatus::MenungguPembayaran && $en->payment)
+                                    <a href="{{ route('participant.payment.show', $en->payment->order_id) }}"
+                                       class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg portal-btn-primary font-semibold text-xs shadow-xs">
+                                        <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                                        <span>Bayar Pendaftaran &rarr;</span>
+                                    </a>
+                                @elseif($en->status === \App\Enums\EnrollmentStatus::Aktif || $en->status === \App\Enums\EnrollmentStatus::Selesai)
                                     @if($ev)
                                         <a href="{{ route('participant.event.materials', $ev->slug) }}"
                                            class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg portal-btn-primary font-semibold text-xs shadow-xs">

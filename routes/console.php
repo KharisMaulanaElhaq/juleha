@@ -20,3 +20,8 @@ Schedule::command('certificates:send-expiry-reminders')
 Schedule::command('certificates:prune-expired-records')
     ->daily()
     ->withoutOverlapping();
+
+Schedule::command('payments:expire-pending')
+    ->hourly()
+    ->withoutOverlapping()
+    ->runInBackground();
