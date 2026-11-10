@@ -15,6 +15,7 @@ Dokumen ini memuat standar operasional prosedur (SOP) pengelolaan, perlindungan 
 | **Data Keanggotaan/Profesi** | Status profesi (Calon Juleha, Juleha Aktif, Pengurus Masjid/DKM, Pekerja RPH) | Pemetaan kompetensi dan penempatan kelas bimtek/sertifikasi yang relevan. | Selama akun aktif. |
 | **Data Pengurus Organisasi** | Nama lengkap, jabatan/kedudukan, riwayat persetujuan foto, foto profil | Publikasi struktur kepengurusan resmi DPD JULEHA Brebes di halaman `/pengurus`. | Selama masa jabatan kepengurusan atau hingga ditarik persetujuannya. |
 | **Log Aktivitas & Teknis** | Waktu akses, IP Address, User-Agent, Catatan audit buka NIK | Keamanan sistem (audit trail pencegahan penyalahgunaan wewenang admin) dan kepatuhan hukum. | Minimal 12 bulan di tabel `audit_logs`. |
+| **Data Transaksi Pembayaran** | Order ID (`JLH-YYMM-XXXXXX`), Biaya pendaftaran, Biaya layanan, Status bayar, Metode bayar, Midtrans TX ID | Pencatatan administrasi keuangan pelatihan/sertifikasi resmi, rekonsiliasi pembayaran online, dan audit transparansi. | Sesuai masa simpan pembukuan organisasi. Nol penyimpanan data kartu atau rekening bank peserta. |
 
 > **Prinsip Minimalisasi Data**: Data tempat dan tanggal lahir tidak dikumpulkan pada profil standar. Jika di masa mendatang dibutuhkan untuk penerbitan sertifikat LSP/BNSP, penambahan kolom hanya dilakukan atas persetujuan pemilik data.
 
@@ -31,12 +32,12 @@ Dokumen ini memuat standar operasional prosedur (SOP) pengelolaan, perlindungan 
 
 Hak akses data peserta diatur secara ketat berdasarkan matriks peran (Role):
 
-| Peran (Role) | Akses Data Profil Umum | Akses NIK Lengkap | Akses Kelola Pendaftaran | Akses Kelola Konten Web |
-|---|---|---|---|---|
-| **Peserta (`participant`)** | Hanya data profil miliknya sendiri | Hanya NIK miliknya dalam kondisi **tersamar** (`3329********1234`). | Hanya pendaftaran miliknya | Tidak dapat masuk `/admin` |
-| **Editor Konten (`editor_konten`)** | DILARANG | DILARANG | DILARANG | Berita, Galeri, Agenda, FAQ, Program |
-| **Admin Kegiatan (`admin_kegiatan`)** | Membaca & memverifikasi peserta kegiatan | NIK tersamar secara default. Tombol "Buka NIK Lengkap" dengan modal & **wajib audit log**. | Mengonfirmasi, menolak, memantau kehadiran | DILARANG |
-| **Super Admin (`super_admin`)** | Akses penuh operasional | NIK tersamar secara default. Akses buka NIK tercatat audit log. Ekspor CSV ber-NIK tercatat audit log. | Penuh | Penuh |
+| Peran (Role) | Akses Data Profil Umum | Akses NIK Lengkap | Akses Kelola Pendaftaran | Akses Kelola Konten Web | Akses Pembayaran & Refund |
+|---|---|---|---|---|---|
+| **Peserta (`participant`)** | Hanya data profil miliknya sendiri | Hanya NIK miliknya dalam kondisi **tersamar** (`3329********1234`). | Hanya pendaftaran miliknya | Tidak dapat masuk `/admin` | Hanya pesanan & riwayat pembayaran miliknya |
+| **Editor Konten (`editor_konten`)** | DILARANG | DILARANG | DILARANG | Berita, Galeri, Agenda, FAQ, Program | DILARANG (403 Forbidden) |
+| **Admin Kegiatan (`admin_kegiatan`)** | Membaca & memverifikasi peserta kegiatan | NIK tersamar secara default. Tombol "Buka NIK Lengkap" dengan modal & **wajib audit log**. | Mengonfirmasi, menolak, memantau kehadiran | DILARANG | Membaca daftar, sinkronisasi status, catat bayar manual, kelola refund |
+| **Super Admin (`super_admin`)** | Akses penuh operasional | NIK tersamar secara default. Akses buka NIK tercatat audit log. Ekspor CSV ber-NIK tercatat audit log. | Penuh | Penuh | Penuh (termasuk pengaturan gateway dan biaya layanan) |
 
 ---
 
@@ -176,7 +177,25 @@ Berdasarkan Pasal 39 UU PDP, subjek data (peserta) berhak meminta pembaruan, per
 
 ---
 
-## 7. Rencana Tanggap Darurat Kebocoran Data (*Data Breach Response Plan*)
+## 7. Tata Kelola Data Pembayaran & Kepatuhan Pemroses Gerbang Pembayaran (Midtrans)
+
+1. **Prinsip Nol Penyimpanan Data Finansial Sensitif**:
+   - Sistem DPD JULEHA Brebes **sama sekali tidak menyimpan** nomor kartu kredit/debit, nomor CVV/CVC, tanggal kedaluwarsa kartu, maupun kredensial akun perbankan.
+   - Sistem juga **tidak menyimpan nomor rekening bank peserta** di tabel mana pun dalam basis data demi meminimalkan risiko kepatuhan UU PDP.
+2. **Kerahasiaan NIK Terhadap Pihak Ketiga Pembayaran**:
+   - NIK peserta berstatus data pribadi sensitif dan **DILARANG KERAS** dikirimkan ke Midtrans Snap API, baik melalui `customer_details`, `item_details`, maupun *metadata payload*.
+   - Data yang diteruskan ke Midtrans Snap semata-mata adalah data minimal: `order_id` (acak tanpa pola identitas pribadi, misal: `JLH-YYMM-XXXXXX`), nama peserta, email, nomor HP/WhatsApp, dan rincian biaya pendaftaran + biaya layanan.
+3. **Ekspor Data Transaksi Keuangan**:
+   - Seluruh ekspor CSV transaksi pembayaran pada panel admin wajib menggunakan `CsvSanitizer` untuk mencegah *formula injection*.
+   - Berkas ekspor transaksi pembayaran **TIDAK mencantumkan NIK** peserta untuk menjaga asas minimalisasi data privasi.
+4. **Prosedur Pengembalian Dana (Refund)**:
+   - Pengembalian dana dilakukan melalui pembalikkan transaksi di sistem Midtrans atau transfer manual oleh Bendahara DPD.
+   - Peserta dihubungi melalui kontak resmi (email/WhatsApp) tanpa meminta data sensitif kartu.
+   - Estimasi SLA pengembalian dana adalah 7 hingga 14 hari kerja.
+
+---
+
+## 8. Rencana Tanggap Darurat Kebocoran Data (*Data Breach Response Plan*)
 
 Jika terjadi indikasi peretasan atau kebocoran data pribadi:
 

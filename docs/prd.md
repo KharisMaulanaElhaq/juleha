@@ -108,24 +108,31 @@ Semua jenis memakai kerangka yang sama: pendaftaran, materi, sesi, presensi. Pem
 ### Fase 4: Presensi QR
 - Sesi per kegiatan, layar presensi QR dinamis, presensi manual, rekap.
 
-### Fase 5: Hasil kompetensi dan sertifikat (belum dikunci)
+### Fase 5: Hasil kompetensi dan sertifikat
 - Hasil asesmen, nomor sertifikat, penerbit, tanggal terbit, masa berlaku, unggah/unduh sertifikat.
-- Bentuk final menunggu jawaban pengurus soal perbedaan sertifikasi (bagian 13).
+- Sertifikat resmi PDF diunggah oleh panitia, terenkripsi/privat, dapat diverifikasi publik tanpa membuka data pribadi pemegang.
+
+### Fase 6: Pembayaran Online & Pengembalian Dana (Midtrans Snap)
+- Pembayaran biaya pendaftaran bimtek & sertifikasi secara online menggunakan Midtrans Snap (Sandbox Mode).
+- Perhitungan biaya layanan transparan di server (default 3%).
+- Alur verifikasi: pendaftaran lunas masuk ke status `menunggu` untuk verifikasi manual panitia (tidak auto-accept).
+- Modul pembatalan peserta mandiri hingga batas H-7 WIB dan pengelolaan pengembalian dana (Refund).
+- Panel admin: Resource Pembayaran, Resource Pengembalian Dana, Sinkronisasi status Status API, rekap per kegiatan, dan ekspor CSV aman tanpa NIK.
 
 ### Di luar lingkup
-- Pembayaran online (kecuali nanti dibutuhkan).
-- Aplikasi mobile native.
-- Penerbitan sertifikat resmi oleh sistem tanpa lembaga penerbit yang sah.
-- Verifikasi NIK ke Dukcapil (butuh kerja sama resmi, dan situs ini hanya memvalidasi format).
+- Penjualan hewan qurban/aqiqah secara online (situs semata-mata menyelenggarakan jasa pelatihan dan sertifikasi).
+- Aplikasi mobile native (situs responsif ramah peramban ponsel).
+- Penerbitan sertifikat kompetensi mandiri tanpa LSP/BNSP resmi.
+- Verifikasi NIK ke Dukcapil secara langsung (hanya validasi format 16 angka dan kesesuaian manual panitia).
 
 ## 6. Peran dan hak akses
 
 | Peran | Akses |
 |---|---|
-| `participant` | Dashboard peserta, profil sendiri, mendaftar kegiatan, materi dan presensi kegiatan yang diikuti. **Tidak bisa masuk `/admin`** |
-| `super_admin` | Semua, termasuk pengaturan, ekspor dengan NIK, dan log audit |
-| `admin_kegiatan` | Kegiatan, pendaftaran, materi, presensi, hasil kompetensi, dan membuka NIK (tercatat) |
-| `editor_konten` | Berita, galeri, FAQ, program. **Tidak** bisa melihat pendaftaran, NIK, materi, atau presensi |
+| `participant` | Dashboard peserta, profil sendiri, mendaftar kegiatan, pembayaran online, pengajuan pembatalan (H-7), materi dan presensi kegiatan yang diikuti. **Tidak bisa masuk `/admin`** |
+| `super_admin` | Semua, termasuk pengaturan umum & pembayaran (Midtrans, service fee, refund), ekspor dengan NIK, dan log audit |
+| `admin_kegiatan` | Kegiatan, pendaftaran, pembayaran (sinkronisasi status, catat bayar manual, rekap), pengembalian dana (refund), materi, presensi, hasil kompetensi, dan membuka NIK (tercatat) |
+| `editor_konten` | Berita, galeri, FAQ, program. **Dilarang (403)** melihat pendaftaran, NIK, pembayaran, materi, atau presensi |
 
 Keputusan saat ini: **hanya admin** (super_admin dan admin_kegiatan) yang boleh mengunggah materi dan mengelola presensi. Peran `instruktur` belum dibuat, tetapi hak akses diimplementasikan lewat Laravel Policy sehingga mudah ditambahkan nanti.
 

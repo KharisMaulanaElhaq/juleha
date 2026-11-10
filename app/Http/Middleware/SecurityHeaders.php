@@ -44,6 +44,18 @@ class SecurityHeaders
             $response->headers->set('Content-Security-Policy', $csp);
         }
 
+        // CSP khusus halaman pembayaran Midtrans Snap (hanya pada route pembayaran)
+        if ($request->is('dashboard/pembayaran/*')) {
+            $csp = "default-src 'self' 'unsafe-inline'; "
+                ."script-src 'self' 'unsafe-inline' 'unsafe-eval' https://app.sandbox.midtrans.com https://app.midtrans.com; "
+                ."frame-src 'self' https://app.sandbox.midtrans.com https://app.midtrans.com; "
+                ."connect-src 'self' https://app.sandbox.midtrans.com https://app.midtrans.com https://api.sandbox.midtrans.com https://api.midtrans.com; "
+                ."img-src 'self' data: https:; "
+                ."style-src 'self' 'unsafe-inline' https://fonts.bunny.net; "
+                ."font-src 'self' https://fonts.bunny.net;";
+            $response->headers->set('Content-Security-Policy', $csp);
+        }
+
         return $response;
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Services\MidtransService;
 use App\Services\PaymentService;
+use App\Services\RefundService;
 use DomainException;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -139,6 +140,41 @@ class PaymentController extends Controller
 
             return redirect()->route('dashboard')
                 ->with('success', 'Pesanan pembayaran pendaftaran berhasil dibatalkan.');
+        } catch (DomainException $e) {
+            return redirect()->route('participant.payment.show', $payment->order_id)
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Peserta mengajukan pembatalan kegiatan berbayar (maksimal H-7 sebelum hari pelaksanaan, zona Asia/Jakarta).
+     */
+    public function requestCancellation(Request $request, string $orderId): RedirectResponse
+    {
+        $payment = Payment::with(['enrollment.event', 'user'])
+            ->where('order_id', $orderId)
+            ->firstOrFail();
+
+        Gate::authorize('view', $payment);
+
+        $validated = $request->validate([
+            'cancellation_reason' => 'required|string|min:5|max:1000',
+        ], [
+            'cancellation_reason.required' => 'Alasan pembatalan kegiatan wajib diisi.',
+            'cancellation_reason.min' => 'Mohon jelaskan alasan pembatalan dengan minimal 5 karakter.',
+            'cancellation_reason.max' => 'Alasan pembatalan maksimal 1000 karakter.',
+        ]);
+
+        $enrollment = $payment->enrollment;
+        if (! $enrollment) {
+            return redirect()->back()->with('error', 'Data pendaftaran kegiatan tidak ditemukan.');
+        }
+
+        try {
+            app(RefundService::class)->requestCancellation($enrollment, Auth::user(), $validated['cancellation_reason']);
+
+            return redirect()->route('participant.payment.show', $payment->order_id)
+                ->with('success', 'Permohonan pembatalan pendaftaran Anda telah berhasil diajukan dan sedang menunggu peninjauan panitia.');
         } catch (DomainException $e) {
             return redirect()->route('participant.payment.show', $payment->order_id)
                 ->with('error', $e->getMessage());

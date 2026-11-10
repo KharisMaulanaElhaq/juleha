@@ -6,6 +6,8 @@ use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Payment extends Model
@@ -58,6 +60,21 @@ class Payment extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
+    public function refund(): HasOne
+    {
+        return $this->hasOne(Refund::class)->latestOfMany();
+    }
+
+    public function hasRefund(): bool
+    {
+        return $this->refunds()->exists();
     }
 
     public function isPending(): bool

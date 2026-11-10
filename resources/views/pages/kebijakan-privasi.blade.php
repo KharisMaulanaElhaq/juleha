@@ -148,6 +148,28 @@
                 </div>
             </div>
 
+            <div>
+                <h2 class="font-heading font-bold text-xl sm:text-2xl text-slate-800 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">
+                    8. Pemrosesan Pembayaran Online & Keamanan Transaksi (Midtrans)
+                </h2>
+                <div class="mt-3 space-y-3 text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
+                    <p>
+                        Untuk kenyamanan dan kepastian pendaftaran kegiatan bimbingan teknis dan uji kompetensi berbayar, DPD JULEHA Kabupaten Brebes bekerja sama dengan penyedia gerbang pembayaran resmi berizin Bank Indonesia, yaitu <strong>PT Midtrans (Midtrans)</strong>:
+                    </p>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li>
+                            <strong>Data Minimal yang Diteruskan ke Midtrans:</strong> Saat peserta membuka formulir pembayaran Midtrans Snap, sistem hanya mengirimkan data teknis minimal yang mencakup: nomor pesanan unik (<em>order_id</em>), rincian nominal biaya pendaftaran dan biaya layanan, nama lengkap peserta, alamat email, serta nomor WhatsApp/telepon seluler. <strong>Nomor Induk Kependudukan (NIK) Anda TIDAK pernah diteruskan ke Midtrans maupun pihak pemroses pembayaran mana pun.</strong>
+                        </li>
+                        <li>
+                            <strong>Ketiadaan Penyimpanan Data Finansial Sensitif:</strong> Server dan aplikasi DPD JULEHA Kabupaten Brebes <em>tidak pernah mencatat, memproses, atau menyimpan</em> nomor kartu debit/kredit, tanggal kedaluwarsa kartu, kode CVV/CVC, kata sandi perbankan, maupun nomor rekening bank peserta. Seluruh input data kartu atau autentikasi transaksi dilakukan langsung pada modul aman Midtrans yang tersertifikasi PCI-DSS Tingkat 1.
+                        </li>
+                        <li>
+                            <strong>Prosedur & SLA Pengembalian Dana (Refund):</strong> Apabila terjadi penolakan pendaftaran oleh panitia, pembatalan kegiatan resmi oleh organisasi, atau pembatalan sah oleh peserta sesuai batas waktu yang berlaku, pengembalian dana diproses dengan estimasi SLA 7 hingga 14 hari kerja. Pengembalian dana dilakukan melalui pembalikkan transaksi gerbang pembayaran Midtrans (jika didukung metode terkait) atau melalui transfer manual oleh Bendahara DPD JULEHA Brebes. Kebijakan rinci pengembalian dana tercantum secara terbuka pada dokumen <a href="{{ route('kebijakan-pembayaran') }}" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline">Kebijakan Pembayaran</a>.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
             <div class="bg-slate-50 dark:bg-slate-800/60 p-6 rounded-2xl border border-slate-200 dark:border-slate-700">
                 <h3 class="font-heading font-bold text-base text-slate-800 dark:text-white mb-2">
                     Kontak Pengaduan & Layanan Sekretariat

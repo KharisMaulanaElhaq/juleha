@@ -241,6 +241,9 @@ Route::middleware(['auth', 'participant'])->group(function () {
     Route::post('/dashboard/pembayaran/{order_id}/batal', [PaymentController::class, 'cancel'])
         ->middleware('throttle:10,1')
         ->name('participant.payment.cancel');
+    Route::post('/dashboard/pembayaran/{order_id}/ajukan-pembatalan', [PaymentController::class, 'requestCancellation'])
+        ->middleware('throttle:5,1')
+        ->name('participant.payment.request-cancellation');
 });
 
 // ==========================================

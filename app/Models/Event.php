@@ -31,6 +31,7 @@ class Event extends Model
         'fee',
         'fee_description',
         'fee_note',
+        'refund_policy_note',
         'description',
         'requirements',
         'curriculum',

@@ -585,7 +585,7 @@ Pengujian otomatis (`php artisan test`) mencakup minimal:
 | 3 | Materi privat per kegiatan | Setelah fase 2 |
 | 4 | Presensi QR dan rekap | Setelah fase 3 |
 | 5 | Hasil kompetensi dan sertifikat | Menunggu keputusan pengurus |
-| 6 | Dasbor statistik, notifikasi WhatsApp resmi, pembayaran bila perlu | Opsional |
+| 6 | Pembayaran online (Midtrans Snap) & Pengembalian Dana (Refund) | Selesai (Sandbox Mode) |
 
 Integrasi WhatsApp: saat ini tautan `wa.me` dengan pesan terisi. Notifikasi otomatis nanti hanya lewat WhatsApp Business API atau penyedia resmi. Gateway tidak resmi dihindari karena nomor bisa diblokir.
 
@@ -596,3 +596,25 @@ Integrasi WhatsApp: saat ini tautan `wa.me` dengan pesan terisi. Notifikasi otom
 - Peran `instruktur` belum dibuat. Hanya admin yang mengunggah materi dan mengelola presensi.
 - Kompatibilitas paket pihak ketiga dengan Laravel 13 diperiksa saat pemasangan.
 - Estimasi hosting dan jadwal menyesuaikan anggaran dan ketersediaan konten dari DPD.
+
+## 18. Arsitektur Pembayaran Online & Pengembalian Dana (Midtrans Snap)
+
+### A. Komponen & Alur Data
+1. **Model & Relasi**:
+   - `Payment` terhubung ke `User`, `Event`, `Enrollment`, dan memiliki banyak `Refund`.
+   - `Refund` terhubung ke `Payment`, `Enrollment`, `User`, dan `processor` (`User`).
+   - `Enrollment` memiliki kolom pengajuan pembatalan (`cancellation_status`, `cancellation_reason`, `cancelled_at`, `cancellation_reviewed_by`, `cancellation_reviewed_at`, `cancellation_admin_notes`).
+2. **Kepatuhan Privasi (UU PDP & PCI-DSS)**:
+   - Tidak pernah mencatat atau menyimpan nomor kartu kredit/debit, CVV, tanggal kedaluwarsa kartu, maupun nomor rekening bank peserta.
+   - NIK peserta **DILARANG** dikirimkan ke Midtrans.
+   - Order ID berupa kode acak tanpa PII (`JLH-YYMM-XXXXXX`).
+3. **Verifikasi Webhook Dua Lapis**:
+   - Lapisan 1: Verifikasi `signature_key` menggunakan `hash_equals(hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey), $signatureKey)`.
+   - Lapisan 2: Validasi ulang status ke `https://api.sandbox.midtrans.com/v2/{order_id}/status` sebelum mengubah status pembayaran.
+4. **Logika Bisnis & Pengembalian Dana**:
+   - Pembayaran lunas tidak otomatis diterima, melainkan beralih ke status pendaftaran `Menunggu` (Menunggu diperiksa) untuk verifikasi manual panitia.
+   - Batas pembatalan mandiri peserta: H-7 sebelum tanggal mulai kegiatan (zona waktu `Asia/Jakarta`).
+   - Penolakan panitia atas pendaftaran lunas: otomatis membuat catatan pengembalian dana **PENUH** (`amount`).
+   - Pembatalan kegiatan oleh organisasi: otomatis membatalkan semua pendaftaran terkait dan membuat pengembalian dana **PENUH**.
+   - Pembatalan oleh peserta sebelum H-7: biaya layanan default tidak dikembalikan (`refund_service_fee_refundable = false`), hanya biaya pokok pendaftaran (`base_amount`).
+   - SLA proses refund: 7-14 hari kerja. Dilakukan via reversal Midtrans Dashboard atau transfer manual oleh Bendahara DPD JULEHA Brebes.

@@ -7,6 +7,7 @@ use App\Enums\EventType;
 use App\Mail\EnrollmentStatusChangedNotification;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
+use App\Services\RefundService;
 use App\Support\CsvSanitizer;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -14,6 +15,8 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -72,12 +75,31 @@ class EnrollmentsTable
                     ->badge()
                     ->icon(fn (EnrollmentStatus $state): string => match ($state) {
                         EnrollmentStatus::Menunggu => 'heroicon-m-clock',
+                        EnrollmentStatus::MenungguPembayaran => 'heroicon-m-credit-card',
+                        EnrollmentStatus::Kedaluwarsa => 'heroicon-m-clock-alert',
                         EnrollmentStatus::Aktif => 'heroicon-m-check-circle',
                         EnrollmentStatus::Ditolak => 'heroicon-m-x-circle',
                         EnrollmentStatus::Selesai => 'heroicon-m-check-badge',
                     })
                     ->formatStateUsing(fn (EnrollmentStatus $state): string => $state->label())
                     ->color(fn (EnrollmentStatus $state): string => $state->filamentColor()),
+
+                TextColumn::make('cancellation_status')
+                    ->label('Pembatalan')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'diajukan' => 'Pengajuan Batal',
+                        'disetujui' => 'Batal Disetujui',
+                        'ditolak' => 'Batal Ditolak',
+                        default => '-',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'diajukan' => 'warning',
+                        'disetujui' => 'danger',
+                        'ditolak' => 'gray',
+                        default => 'gray',
+                    })
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->label('Waktu Daftar')
@@ -151,17 +173,75 @@ class EnrollmentsTable
                                 'admin_notes' => $data['admin_notes'],
                             ]);
 
-                            try {
-                                if ($record->user?->email) {
-                                    Mail::to($record->user->email)->queue(new EnrollmentStatusChangedNotification($record));
+                            // Jika berbayar dan sudah lunas, buat catatan refund PENUH otomatis
+                            if ($record->payment && $record->payment->isPaid()) {
+                                app(RefundService::class)->createRefundForRejectedEnrollment(
+                                    $record,
+                                    $data['admin_notes'],
+                                    auth()->id()
+                                );
+                            } else {
+                                try {
+                                    if ($record->user?->email) {
+                                        Mail::to($record->user->email)->queue(new EnrollmentStatusChangedNotification($record));
+                                    }
+                                } catch (\Exception $e) {
                                 }
-                            } catch (\Exception $e) {
                             }
 
                             Notification::make()
                                 ->title('Pendaftaran Ditolak')
+                                ->body($record->payment && $record->payment->isPaid()
+                                    ? 'Pendaftaran ditolak dan catatan pengembalian dana penuh telah otomatis dibuat.'
+                                    : 'Pendaftaran telah ditolak.')
                                 ->danger()
                                 ->send();
+                        }),
+
+                    // 2b. Tinjau Permohonan Pembatalan oleh Peserta
+                    Action::make('review_cancellation')
+                        ->label('Tinjau Pembatalan')
+                        ->icon('heroicon-o-arrow-uturn-left')
+                        ->color('warning')
+                        ->visible(fn (Enrollment $record): bool => $record->cancellation_status === 'diajukan')
+                        ->form([
+                            Placeholder::make('reason_display')
+                                ->label('Alasan dari Peserta')
+                                ->content(fn (Enrollment $record): string => $record->cancellation_reason ?: 'Tidak ada alasan.'),
+                            Radio::make('decision')
+                                ->label('Keputusan')
+                                ->options([
+                                    'approve' => 'Setujui Pembatalan & Kembalikan Dana',
+                                    'reject' => 'Tolak Permohonan Pembatalan',
+                                ])
+                                ->default('approve')
+                                ->required(),
+                            Textarea::make('cancellation_admin_notes')
+                                ->label('Catatan Panitia')
+                                ->placeholder('Catatan atau alasan persetujuan/penolakan...')
+                                ->nullable(),
+                        ])
+                        ->action(function (Enrollment $record, array $data): void {
+                            $refundService = app(RefundService::class);
+                            $admin = auth()->user();
+
+                            if ($data['decision'] === 'approve') {
+                                $refundService->approveCancellation($record, $admin, $data['cancellation_admin_notes'] ?? null);
+
+                                Notification::make()
+                                    ->title('Pembatalan Disetujui')
+                                    ->body('Pembatalan peserta disetujui. Kursi pendaftaran telah dilepaskan dan catatan pengembalian dana telah dibuat.')
+                                    ->success()
+                                    ->send();
+                            } else {
+                                $refundService->rejectCancellation($record, $admin, $data['cancellation_admin_notes'] ?? 'Permohonan pembatalan ditolak panitia.');
+
+                                Notification::make()
+                                    ->title('Pembatalan Ditolak')
+                                    ->body('Permohonan pembatalan oleh peserta telah ditolak.')
+                                    ->warning()
+                                    ->send();
+                            }
                         }),
 
                     // 3. Tampilkan NIK Lengkap (Tercatat di Audit Log)

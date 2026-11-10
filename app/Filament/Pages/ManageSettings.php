@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\LegalDocument;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -161,6 +162,10 @@ class ManageSettings extends Page implements HasForms
             'payment_auto_accept' => false,
             'payment_service_fee_percent' => (string) ($allSettings['payment_service_fee_percent'] ?? '3.00'),
             'payment_service_fee_cap' => (string) ($allSettings['payment_service_fee_cap'] ?? ''),
+
+            'refund_cutoff_days' => (string) ($allSettings['refund_cutoff_days'] ?? '7'),
+            'refund_service_fee_refundable' => ($allSettings['refund_service_fee_refundable'] ?? '0') === '1',
+            'refund_sla_days' => (string) ($allSettings['refund_sla_days'] ?? '7-14 hari kerja'),
         ]);
     }
 
@@ -568,6 +573,44 @@ class ManageSettings extends Page implements HasForms
                                     '))
                                     ->columnSpanFull(),
 
+                                Placeholder::make('payment_compliance_warnings')
+                                    ->content(function () {
+                                        $warnings = [];
+
+                                        // Check Kebijakan Pembayaran status & content
+                                        $paymentDoc = LegalDocument::where('slug', 'kebijakan-pembayaran')->first();
+                                        if (! $paymentDoc || $paymentDoc->status !== LegalDocument::STATUS_PUBLISHED) {
+                                            $warnings[] = 'Dokumen <strong>Kebijakan Pembayaran</strong> belum diterbitkan ke publik. Calon peserta tidak dapat membaca ketentuan pengembalian dana resmi.';
+                                        } elseif (str_contains($paymentDoc->body ?? '', '[ISI]') || str_contains($paymentDoc->summary ?? '', '[ISI]')) {
+                                            $warnings[] = 'Dokumen <strong>Kebijakan Pembayaran</strong> masih memuat penanda draf <code>[ISI]</code> yang belum dilengkapi pengurus.';
+                                        }
+
+                                        // Check midtrans_enabled without service fee
+                                        $isEnabled = Setting::get('midtrans_enabled', '0') === '1';
+                                        $feeFixed = Setting::get('payment_service_fee', '');
+                                        $feePercent = Setting::get('payment_service_fee_percent', '');
+                                        if ($isEnabled && blank($feeFixed) && (blank($feePercent) || floatval($feePercent) <= 0)) {
+                                            $warnings[] = 'Gerbang pembayaran online (Midtrans) diaktifkan tanpa konfigurasi <strong>Biaya Layanan Pembayaran</strong>. Sesuai Keputusan Pengurus, biaya gerbang pembayaran wajib ditanggung peserta.';
+                                        }
+
+                                        if (empty($warnings)) {
+                                            return new HtmlString('');
+                                        }
+
+                                        $html = '<div class="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 dark:border-rose-700/50 p-4 text-xs text-rose-900 dark:text-rose-200 space-y-1.5">';
+                                        $html .= '<div class="font-bold flex items-center gap-2 text-rose-800 dark:text-rose-300">⚠️ Peringatan Kepatuhan Kebijakan Pembayaran:</div>';
+                                        $html .= '<ul class="list-disc list-inside space-y-1">';
+                                        foreach ($warnings as $w) {
+                                            $html .= '<li>'.$w.'</li>';
+                                        }
+                                        $html .= '</ul>';
+                                        $html .= '<div class="pt-1"><a href="'.route('filament.admin.resources.legal-documents.index').'" class="font-bold underline text-rose-700 dark:text-rose-300">Buka Kelola Dokumen Hukum &rarr;</a></div>';
+                                        $html .= '</div>';
+
+                                        return new HtmlString($html);
+                                    })
+                                    ->columnSpanFull(),
+
                                 Section::make('Gerbang Pembayaran Midtrans Snap')
                                     ->description('Pengaturan status aktivasi pembayaran online dan masa berlaku pesanan.')
                                     ->icon('heroicon-o-credit-card')
@@ -638,6 +681,50 @@ class ManageSettings extends Page implements HasForms
                                                         <li>Biaya layanan yang melebihi biaya transaksi sebenarnya menjadi pemasukan resmi DPD yang harus dicatat dalam pembukuan organisasi dan dijelaskan secara terbuka dalam dokumen <strong>Kebijakan Pembayaran</strong>.</li>
                                                         <li>Seluruh pembayaran online semata-mata untuk biaya pendaftaran jasa pelatihan/sertifikasi kegiatan resmi DPD JULEHA Brebes. Tidak ada transaksi penjualan hewan.</li>
                                                     </ul>
+                                                </div>
+                                            '))
+                                            ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Pengembalian Dana & Pembatalan Peserta (Refund)')
+                                    ->description('Ketentuan pengajuan pembatalan mandiri oleh peserta dan kebijakan biaya layanan.')
+                                    ->icon('heroicon-o-arrow-uturn-left')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('refund_cutoff_days')
+                                            ->label('Batas Waktu Pembatalan Peserta (Hari / H-X, WIB)')
+                                            ->numeric()
+                                            ->default('7')
+                                            ->placeholder('7')
+                                            ->helperText('Batas maksimal hari sebelum pelaksanaan kegiatan bagi peserta untuk mengajukan pembatalan mandiri (default: 7 hari). Setelah batas waktu, tombol pembatalan mandiri dinonaktifkan.')
+                                            ->required()
+                                            ->columnSpan(1),
+
+                                        TextInput::make('refund_sla_days')
+                                            ->label('Estimasi Durasi Pengembalian Dana (SLA)')
+                                            ->default('7-14 hari kerja')
+                                            ->placeholder('7-14 hari kerja')
+                                            ->helperText('Ditampilkan kepada peserta sebagai estimasi durasi proses transfer/pengembalian dana.')
+                                            ->required()
+                                            ->columnSpan(1),
+
+                                        Toggle::make('refund_service_fee_refundable')
+                                            ->label('Biaya Layanan Dikembalikan Saat Peserta Membatalkan')
+                                            ->default(false)
+                                            ->helperText('Default NONAKTIF: Sesuai Keputusan Pengurus, jika pembatalan atas kehendak peserta, biaya layanan TIDAK dikembalikan (hanya biaya pokok pendaftaran). Namun jika ditolak panitia atau kegiatan dibatalkan organisasi, pengembalian dana SELALU PENUH.')
+                                            ->columnSpanFull(),
+
+                                        Placeholder::make('refund_policy_info')
+                                            ->label('Tautan Dokumen Kebijakan Pembayaran')
+                                            ->content(new HtmlString('
+                                                <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-3.5 text-xs text-gray-700 dark:text-gray-300 space-y-1.5">
+                                                    <p>
+                                                        Dokumen publik dapat diakses peserta pada: 
+                                                        <a href="'.url('/kebijakan-pembayaran').'" target="_blank" class="text-purple-600 dark:text-purple-400 font-bold underline font-mono select-all">'.url('/kebijakan-pembayaran').'</a>.
+                                                    </p>
+                                                    <p class="text-gray-500 dark:text-gray-400 text-[11px]">
+                                                        Setiap kegiatan juga dapat memiliki catatan kebijakan refund tersendiri (misal: uji kompetensi LSP) melalui form kelola kegiatan.
+                                                    </p>
                                                 </div>
                                             '))
                                             ->columnSpanFull(),
@@ -816,6 +903,11 @@ class ManageSettings extends Page implements HasForms
         Setting::set('payment_auto_accept', '0', 'payment');
         Setting::set('payment_service_fee_percent', trim($state['payment_service_fee_percent'] ?? '3.00'), 'payment');
         Setting::set('payment_service_fee_cap', trim($state['payment_service_fee_cap'] ?? ''), 'payment');
+
+        // 12. Simpan Pengaturan Pengembalian Dana & Pembatalan Peserta (Refund)
+        Setting::set('refund_cutoff_days', trim($state['refund_cutoff_days'] ?? '7'), 'payment');
+        Setting::set('refund_service_fee_refundable', ! empty($state['refund_service_fee_refundable']) ? '1' : '0', 'payment');
+        Setting::set('refund_sla_days', trim($state['refund_sla_days'] ?? '7-14 hari kerja'), 'payment');
 
         $this->rememberData();
         Setting::clearCache();

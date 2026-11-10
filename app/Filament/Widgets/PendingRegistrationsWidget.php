@@ -7,6 +7,7 @@ use App\Enums\EventType;
 use App\Mail\EnrollmentStatusChangedNotification;
 use App\Models\Certificate;
 use App\Models\Enrollment;
+use App\Services\RefundService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -94,8 +95,32 @@ class PendingRegistrationsWidget extends TableWidget
 
                 TextColumn::make('event.title')
                     ->label('Kegiatan')
-                    ->limit(28)
+                    ->limit(24)
                     ->tooltip(fn ($record) => $record->event?->title),
+
+                TextColumn::make('payment_info')
+                    ->label('Status Bayar')
+                    ->state(function (Enrollment $record): string {
+                        if ($record->payment && $record->payment->isPaid()) {
+                            return 'Lunas Rp '.number_format($record->payment->amount, 0, ',', '.');
+                        }
+                        if ($record->event && ($record->event->fee ?? 0) > 0) {
+                            return 'Belum Lunas';
+                        }
+
+                        return 'Gratis';
+                    })
+                    ->badge()
+                    ->color(function (Enrollment $record): string {
+                        if ($record->payment && $record->payment->isPaid()) {
+                            return 'success';
+                        }
+                        if ($record->event && ($record->event->fee ?? 0) > 0) {
+                            return 'warning';
+                        }
+
+                        return 'gray';
+                    }),
 
                 TextColumn::make('created_at')
                     ->label('Waktu Daftar')
@@ -150,16 +175,27 @@ class PendingRegistrationsWidget extends TableWidget
                             'admin_notes' => $data['admin_notes'],
                         ]);
 
-                        try {
-                            if ($record->user?->email) {
-                                Mail::to($record->user->email)->queue(new EnrollmentStatusChangedNotification($record));
+                        // Jika berbayar dan sudah lunas, buat catatan refund PENUH otomatis
+                        if ($record->payment && $record->payment->isPaid()) {
+                            app(RefundService::class)->createRefundForRejectedEnrollment(
+                                $record,
+                                $data['admin_notes'],
+                                auth()->id()
+                            );
+                        } else {
+                            try {
+                                if ($record->user?->email) {
+                                    Mail::to($record->user->email)->queue(new EnrollmentStatusChangedNotification($record));
+                                }
+                            } catch (\Throwable $e) {
                             }
-                        } catch (\Throwable $e) {
                         }
 
                         Notification::make()
                             ->title('Pendaftaran Ditolak')
-                            ->body("Pendaftaran {$record->user?->name} telah ditolak.")
+                            ->body($record->payment && $record->payment->isPaid()
+                                ? "Pendaftaran {$record->user?->name} ditolak dan catatan pengembalian dana penuh telah dibuat."
+                                : "Pendaftaran {$record->user?->name} telah ditolak.")
                             ->warning()
                             ->send();
                     }),

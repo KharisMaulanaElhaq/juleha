@@ -178,6 +178,14 @@ class EventForm
                                 ->placeholder('Contoh: Biaya sudah termasuk uji LSP tanpa pungutan tambahan.')
                                 ->maxLength(255)
                                 ->columnSpan(1),
+
+                            Textarea::make('refund_policy_note')
+                                ->label('Kebijakan Khusus Refund / Pembatalan (Opsional)')
+                                ->placeholder('Contoh: Untuk sertifikasi kompetensi, berkas pendaftaran uji LSP yang sudah diverifikasi tidak dapat dibatalkan dalam H-5 pelaksanaan.')
+                                ->helperText('Jika diisi, catatan ini akan ditampilkan khusus kepada peserta di halaman pembayaran dan ketentuan refund kegiatan ini.')
+                                ->rows(2)
+                                ->nullable()
+                                ->columnSpan(2),
                         ]),
                     ]),
             ]);

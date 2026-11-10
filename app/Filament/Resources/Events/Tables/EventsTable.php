@@ -6,6 +6,7 @@ use App\Enums\EventType;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\EnrollmentService;
+use App\Services\RefundService;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -177,6 +178,36 @@ class EventsTable
                         ->icon('heroicon-o-table-cells')
                         ->color('success')
                         ->url(fn (Event $record): string => route('admin.attendance.matrix', $record->id), shouldOpenInNewTab: true),
+
+                    Action::make('cancel_event')
+                        ->label('Batalkan Kegiatan & Refund')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->visible(fn (Event $record): bool => $record->status !== 'closed' && (auth()->user()?->isAdminKegiatan() ?? false))
+                        ->requiresConfirmation()
+                        ->modalHeading('Batalkan Kegiatan & Kembalikan Dana Peserta')
+                        ->modalDescription(fn (Event $record): string => "Aksi ini akan menutup kegiatan '{$record->title}', mengubah status pendaftaran peserta, dan otomatis membuat catatan pengembalian dana PENUH (biaya pokok + biaya layanan) bagi semua peserta yang telah membayar lunas.")
+                        ->modalSubmitActionLabel('Ya, Batalkan Kegiatan & Refund')
+                        ->form([
+                            Textarea::make('cancellation_reason')
+                                ->label('Alasan Pembatalan Kegiatan')
+                                ->placeholder('Contoh: Adanya instruksi darurat atau perubahan jadwal dari LSP/Instansi terkait...')
+                                ->required(),
+                        ])
+                        ->action(function (Event $record, array $data): void {
+                            $refundCount = app(RefundService::class)->cancelEventAndRefundAll(
+                                $record,
+                                auth()->user(),
+                                $data['cancellation_reason']
+                            );
+
+                            Notification::make()
+                                ->title('Kegiatan Berhasil Dibatalkan')
+                                ->body("Kegiatan ditutup dan {$refundCount} catatan pengembalian dana penuh telah dibuat.")
+                                ->warning()
+                                ->send();
+                        }),
+
                     EditAction::make(),
                     DeleteAction::make()
                         ->requiresConfirmation()

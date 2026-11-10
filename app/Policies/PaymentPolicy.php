@@ -9,6 +9,7 @@ class PaymentPolicy
 {
     /**
      * Tentukan apakah user dapat melihat daftar riwayat pembayaran di panel admin.
+     * Hanya super_admin dan admin_kegiatan; editor_konten dan peserta 403.
      */
     public function viewAny(User $user): bool
     {
@@ -26,6 +27,30 @@ class PaymentPolicy
         }
 
         return $user->id === $payment->user_id;
+    }
+
+    /**
+     * Pencatatan manual hanya dapat dilakukan oleh super_admin dan admin_kegiatan.
+     */
+    public function create(User $user): bool
+    {
+        return $user->isAdminKegiatan();
+    }
+
+    /**
+     * Sinkronisasi dan pembaruan pembayaran.
+     */
+    public function update(User $user, Payment $payment): bool
+    {
+        return $user->isAdminKegiatan();
+    }
+
+    /**
+     * Penghapusan hanya oleh super_admin.
+     */
+    public function delete(User $user, Payment $payment): bool
+    {
+        return $user->isSuperAdmin();
     }
 
     /**

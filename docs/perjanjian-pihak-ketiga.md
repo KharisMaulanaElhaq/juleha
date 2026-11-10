@@ -20,6 +20,7 @@ Berdasarkan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi:
 | Pihak Ketiga | Jenis Layanan | Data yang Diproses | Status Perjanjian / Acuan |
 |---|---|---|---|
 | **Lembaga Sertifikasi Profesi (LSP)** | Penyelenggara Uji Kompetensi BNSP | NIK, Nama Lengkap, Nomor HP, Alamat Domisili, Riwayat Pelatihan | **Wajib Perjanjian Kerjasama (PKS) & DPA Tertulis** [DITETAPKAN PENGURUS] |
+| **PT Midtrans** | Gerbang Pembayaran Online (Midtrans Snap) | Order ID, Nama Peserta, Email, Nomor WhatsApp, Nominal Biaya Pendaftaran & Layanan (TANPA NIK, TANPA data kartu) | Mengacu pada Midtrans Merchant Agreement & Sertifikasi PCI-DSS Tingkat 1 |
 | **Penyedia Layanan Cloud / VPS Hosting** | Infrastruktur Server & Basis Data MySQL | Seluruh data aplikasi tersimpan (dalam keadaan terenkripsi) | Mengacu pada Master Service Agreement (MSA) & Kebijakan Keamanan Penyedia Hosting |
 | **Google LLC** | Autentikasi Google OAuth 2.0 | Nama, Email, Google User ID, Avatar Foto | Google APIs Terms of Service & Google Cloud Privacy Notice |
 | **Penyedia Mail Server (SMTP)** | Pengiriman Email Transaksional | Alamat Email Penerima, Nama, Judul Notifikasi | Terms of Service Penyedia SMTP yang digunakan |
