@@ -155,7 +155,7 @@ class CertificationContentAndConsentTest extends TestCase
         $responseCreateSertifikasi = $this->actingAs($user)->get(route('enrollment.create', $sertifikasiEvent->slug));
         $responseCreateSertifikasi->assertRedirect(route('participant.profile', ['step' => 2]));
 
-        $responseStoreSertifikasi = $this->actingAs($user)->post(route('enrollment.store', $sertifikasiEvent->slug));
+        $responseStoreSertifikasi = $this->actingAs($user)->post(route('enrollment.store', $sertifikasiEvent->slug), ['statement_agreed' => 1]);
         $responseStoreSertifikasi->assertSessionHas('error');
         $this->assertDatabaseMissing('enrollments', [
             'user_id' => $user->id,
@@ -166,7 +166,7 @@ class CertificationContentAndConsentTest extends TestCase
         $responseCreateBimtek = $this->actingAs($user)->get(route('enrollment.create', $bimtekEvent->slug));
         $responseCreateBimtek->assertOk();
 
-        $responseStoreBimtek = $this->actingAs($user)->post(route('enrollment.store', $bimtekEvent->slug));
+        $responseStoreBimtek = $this->actingAs($user)->post(route('enrollment.store', $bimtekEvent->slug), ['statement_agreed' => 1]);
         $responseStoreBimtek->assertRedirect(route('dashboard'));
 
         $this->assertDatabaseHas('enrollments', [
@@ -214,7 +214,7 @@ class CertificationContentAndConsentTest extends TestCase
         $response = $this->actingAs($user)->get(route('enrollment.create', $sertifikasiEvent->slug));
         $response->assertOk();
 
-        $responseStore = $this->actingAs($user)->post(route('enrollment.store', $sertifikasiEvent->slug));
+        $responseStore = $this->actingAs($user)->post(route('enrollment.store', $sertifikasiEvent->slug), ['statement_agreed' => 1]);
         $responseStore->assertRedirect(route('dashboard'));
 
         $this->assertDatabaseHas('enrollments', [

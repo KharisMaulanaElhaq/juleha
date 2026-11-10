@@ -24,7 +24,7 @@ class EnrollmentService
      *
      * @throws DomainException
      */
-    public function enroll(User $user, Event $event): Enrollment
+    public function enroll(User $user, Event $event, bool $statementAgreed = false): Enrollment
     {
         // 1. Validasi peran: hanya participant yang boleh mendaftar
         if ($user->isStaff()) {
@@ -59,7 +59,7 @@ class EnrollmentService
             }
         }
 
-        return DB::transaction(function () use ($user, $event) {
+        return DB::transaction(function () use ($user, $event, $statementAgreed) {
             // Kunci baris event untuk menghindari race condition
             /** @var Event $lockedEvent */
             $lockedEvent = Event::where('id', $event->id)->lockForUpdate()->firstOrFail();
@@ -84,6 +84,8 @@ class EnrollmentService
                 'user_id' => $user->id,
                 'event_id' => $lockedEvent->id,
                 'status' => EnrollmentStatus::Menunggu,
+                'statement_agreed' => $statementAgreed,
+                'statement_agreed_at' => $statementAgreed ? now() : null,
             ]);
 
             $this->notifyAdmin($enrollment);

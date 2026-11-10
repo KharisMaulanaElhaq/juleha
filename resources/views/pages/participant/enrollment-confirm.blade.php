@@ -61,9 +61,36 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <i data-lucide="banknote" class="w-3.5 h-3.5 portal-text-muted"></i>
-                        <span>Biaya: <strong class="portal-text">{{ $event->fee > 0 ? 'Rp ' . number_format($event->fee, 0, ',', '.') : 'Gratis / Subsidi' }}</strong></span>
+                        <span>Biaya: <strong class="portal-text">{{ $event->formattedFee() }}</strong></span>
                     </div>
                 </div>
+
+                @if($event->fee_description)
+                    <div class="text-xs pt-2 border-t portal-border">
+                        <span class="portal-text-muted">Fasilitas Termasuk:</span>
+                        <p class="font-medium portal-text mt-0.5">{{ $event->fee_description }}</p>
+                    </div>
+                @endif
+
+                @if($event->fee_note)
+                    <div class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 p-2 rounded-lg border border-amber-200 dark:border-amber-800">
+                        {{ $event->fee_note }}
+                    </div>
+                @endif
+            </div>
+
+            <!-- Syarat Peserta (Sebelum Pembayaran) -->
+            <div class="portal-surface-subtle p-4 rounded-xl border portal-border space-y-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)] block flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                    Syarat Peserta:
+                </span>
+                <p class="text-xs portal-text font-medium leading-relaxed">
+                    {{ $event->requirements ?: 'Data diri (nama dan NIK) sesuai KTP; siap secara fisik dan mental.' }}
+                </p>
+                <p class="text-[11px] portal-text-muted">
+                    * Panitia memeriksa kesesuaian nama dan NIK secara manual pada tahap Menunggu diperiksa. Aplikasi tidak meminta data kesehatan, diagnosis medis, maupun foto KTP.
+                </p>
             </div>
 
             <!-- Rincian Peserta -->
@@ -97,27 +124,85 @@
                 </div>
             </div>
 
-            <!-- Form Submit -->
-            <form action="{{ route('enrollment.store', $event->slug) }}" method="POST" class="pt-3 border-t portal-border space-y-3">
-                @csrf
-                <p class="text-[11px] portal-text-muted leading-relaxed">
-                    Dengan mendaftar, Anda menyetujui ketentuan pada 
-                    <a href="{{ route('syarat-ketentuan') }}" target="_blank" class="text-[var(--primary)] font-semibold underline">Syarat &amp; Ketentuan</a> serta 
-                    <a href="{{ route('kebijakan-privasi') }}" target="_blank" class="text-[var(--primary)] font-semibold underline">Kebijakan Privasi</a>. 
-                    Status pendaftaran Anda akan dicatat sebagai <strong>Menunggu Konfirmasi</strong> dan akan ditinjau oleh panitia DPD JULEHA Brebes.
-                </p>
-
-                <div class="flex items-center justify-end gap-2.5 pt-1">
-                    <a href="{{ route('dashboard') }}" class="px-4 py-2.5 rounded-xl text-xs font-semibold portal-text-muted hover:portal-text hover:portal-surface-subtle transition">
-                        Batal
-                    </a>
-                    <button type="submit"
-                            class="h-11 px-5 rounded-xl portal-btn-primary font-semibold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-purple-400">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i>
-                        <span>Kirim Pendaftaran Sekarang</span>
-                    </button>
+            <!-- Form Submit / Rincian Biaya -->
+            @if($event->hasUnsetFee())
+                <div class="p-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+                    <div class="font-bold text-sm flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>Biaya Pendaftaran Belum Ditetapkan</span>
+                    </div>
+                    <p>
+                        Biaya pendaftaran untuk kegiatan ini belum ditetapkan oleh panitia (<strong>Biaya akan diumumkan</strong>). Formulir pendaftaran dan pembayaran online belum dapat diproses hingga biaya resmi ditetapkan.
+                    </p>
+                    <div class="pt-2 flex justify-end">
+                        <a href="{{ route('bimtek.show', $event->slug) }}" class="px-4 py-2 rounded-xl text-xs font-semibold portal-surface border portal-border portal-text hover:portal-surface-subtle transition">
+                            Kembali ke Detail Kegiatan
+                        </a>
+                    </div>
                 </div>
-            </form>
+            @else
+                <form action="{{ route('enrollment.store', $event->slug) }}" method="POST" class="pt-3 border-t portal-border space-y-4">
+                    @csrf
+
+                    @if($event->hasFixedFee())
+                        <!-- Rincian Biaya & Biaya Layanan Tepat Sebelum Tombol Bayar -->
+                        <div class="p-4 rounded-xl portal-surface-subtle border portal-border space-y-2.5">
+                            <span class="text-xs font-bold portal-text uppercase tracking-wider block">
+                                Rincian Pembayaran
+                            </span>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between portal-text-muted">
+                                    <span>Biaya Pendaftaran Kegiatan</span>
+                                    <span class="font-semibold portal-text">{{ $paymentBreakdown['formatted_base_fee'] }}</span>
+                                </div>
+                                <div class="flex items-center justify-between portal-text-muted">
+                                    <span>{{ $paymentBreakdown['fee_label'] }}</span>
+                                    <span class="font-semibold portal-text">{{ $paymentBreakdown['formatted_service_fee'] }}</span>
+                                </div>
+                                <div class="pt-2 border-t portal-border flex items-center justify-between text-sm font-bold portal-text">
+                                    <span>Total Pembayaran</span>
+                                    <span class="text-base text-[var(--primary)]">{{ $paymentBreakdown['formatted_total'] }}</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] portal-text-muted leading-relaxed pt-1">
+                                * Biaya layanan pembayaran ditanggung peserta dan dihitung oleh server. Pengembalian dana mengikuti ketentuan Kebijakan Pembayaran.
+                            </p>
+                        </div>
+                    @endif
+
+                    <!-- Kotak Pernyataan Integritas & Kesiapan Fisik/Mental -->
+                    <div class="space-y-1.5">
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl border portal-border portal-surface-subtle cursor-pointer select-none hover:border-[var(--primary)] transition">
+                            <input type="checkbox" name="statement_agreed" id="statement_agreed" value="1" required
+                                   class="mt-0.5 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]">
+                            <span class="text-xs portal-text font-medium leading-relaxed">
+                                Saya menyatakan data saya benar sesuai KTP dan saya siap secara fisik dan mental mengikuti kegiatan ini.
+                            </span>
+                        </label>
+                        @error('statement_agreed')
+                            <p class="text-xs text-red-500 font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <p class="text-[11px] portal-text-muted leading-relaxed">
+                        Dengan mendaftar, Anda menyetujui ketentuan pada 
+                        <a href="{{ route('syarat-ketentuan') }}" target="_blank" class="text-[var(--primary)] font-semibold underline">Syarat &amp; Ketentuan</a> serta 
+                        <a href="{{ route('kebijakan-privasi') }}" target="_blank" class="text-[var(--primary)] font-semibold underline">Kebijakan Privasi</a>. 
+                        Status pendaftaran Anda akan dicatat sebagai <strong>Menunggu Konfirmasi</strong> dan akan ditinjau oleh panitia DPD JULEHA Brebes.
+                    </p>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-1">
+                        <a href="{{ route('bimtek.show', $event->slug) }}" class="px-4 py-2.5 rounded-xl text-xs font-semibold portal-text-muted hover:portal-text hover:portal-surface-subtle transition">
+                            Batal
+                        </a>
+                        <button type="submit"
+                                class="h-11 px-5 rounded-xl portal-btn-primary font-semibold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                            <i data-lucide="{{ $event->hasFixedFee() ? 'credit-card' : 'check-circle' }}" class="w-4 h-4"></i>
+                            <span>{{ $event->hasFixedFee() ? 'Konfirmasi & Lanjut Bayar' : 'Kirim Pendaftaran' }}</span>
+                        </button>
+                    </div>
+                </form>
+            @endif
 
         </div>
     </div>

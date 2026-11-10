@@ -17,6 +17,12 @@
         <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed line-clamp-3 sm:line-clamp-none" data-aos="fade-up" data-aos-delay="200">
             Tingkatkan pemahaman fiqih sembelih, pengasahan bilah, dan teknik perlakuan ihsan terhadap hewan melalui bimtek terdekat di Kabupaten Brebes.
         </p>
+        <div class="mt-5" data-aos="fade-up" data-aos-delay="250">
+            <a href="{{ route('layanan-biaya') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/20 transition backdrop-blur-sm">
+                <i data-lucide="scale" class="w-4 h-4 text-brand-highlight"></i>
+                <span>Transparansi Layanan &amp; Rincian Biaya</span>
+            </a>
+        </div>
     </div>
 </section>
 
@@ -104,10 +110,15 @@
                         <!-- Action Box -->
                         <div class="lg:border-l lg:border-gray-200 lg:dark:border-slate-700 lg:pl-8 flex flex-col justify-center gap-4">
                             <div class="bg-white dark:bg-slate-900/60 p-4 rounded-xl border border-gray-100 dark:border-slate-700 text-center">
-                                <div class="text-xs text-slate-500 dark:text-slate-400">Infaq Kontribusi</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Biaya Pendaftaran</div>
                                 <div class="font-heading font-extrabold text-lg text-slate-800 dark:text-white mt-0.5">
-                                    {{ $event->fee > 0 ? 'Rp ' . number_format($event->fee, 0, ',', '.') : 'Gratis / Infaq' }}
+                                    {{ $event->formattedFee() }}
                                 </div>
+                                @if($event->fee_description)
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1" title="{{ $event->fee_description }}">
+                                        Termasuk: {{ $event->fee_description }}
+                                    </div>
+                                @endif
                                 <div class="text-[12px] font-semibold mt-1">
                                     @if(is_null($seatsLeft))
                                         <span class="text-emerald-600 dark:text-emerald-400">Kuota Terbuka</span>
@@ -120,13 +131,22 @@
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3 flex items-center gap-2 shadow-md">
-                                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                                    <span>Daftar Sekarang</span>
-                                </a>
-                                <a href="{{ route('bimtek.show', $event->slug) }}" class="btn-outline w-full justify-center text-xs py-2 text-slate-700 dark:text-slate-200 border-gray-300 dark:border-slate-600">
-                                    Rincian Materi &amp; Lokasi
-                                </a>
+                                @if($event->hasUnsetFee())
+                                    <button type="button" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed border border-gray-200 dark:border-slate-700 text-center">
+                                        Biaya Belum Ditetapkan
+                                    </button>
+                                    <a href="{{ route('bimtek.show', $event->slug) }}" class="btn-outline w-full justify-center text-xs py-2 text-slate-700 dark:text-slate-200 border-gray-300 dark:border-slate-600 text-center">
+                                        Rincian Materi &amp; Lokasi
+                                    </a>
+                                @else
+                                    <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3 flex items-center gap-2 shadow-md">
+                                        <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                        <span>Daftar Sekarang</span>
+                                    </a>
+                                    <a href="{{ route('bimtek.show', $event->slug) }}" class="btn-outline w-full justify-center text-xs py-2 text-slate-700 dark:text-slate-200 border-gray-300 dark:border-slate-600 text-center">
+                                        Rincian Materi &amp; Lokasi
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </div>

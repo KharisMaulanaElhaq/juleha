@@ -8,6 +8,7 @@ use App\Models\Consent;
 use App\Models\Enrollment;
 use App\Models\Event;
 use App\Services\EnrollmentService;
+use App\Services\PaymentService;
 use DomainException;
 use Exception;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,8 @@ use Illuminate\View\View;
 class EnrollmentController extends Controller
 {
     public function __construct(
-        protected EnrollmentService $enrollmentService
+        protected EnrollmentService $enrollmentService,
+        protected PaymentService $paymentService
     ) {}
 
     /**
@@ -82,10 +84,13 @@ class EnrollmentController extends Controller
             return redirect()->route('dashboard')->with('info', 'Anda sudah terdaftar pada kegiatan ini dengan status: '.$existing->status->label().'.');
         }
 
+        $paymentBreakdown = $this->paymentService->getPaymentBreakdown($event);
+
         return view('pages.participant.enrollment-confirm', [
             'event' => $event,
             'user' => $user,
             'profile' => $profile,
+            'paymentBreakdown' => $paymentBreakdown,
         ]);
     }
 
@@ -110,8 +115,14 @@ class EnrollmentController extends Controller
             return redirect()->route('participant.profile')->with('error', 'Profil dan NIK wajib dilengkapi terlebih dahulu.');
         }
 
+        $request->validate([
+            'statement_agreed' => ['accepted'],
+        ], [
+            'statement_agreed.accepted' => 'Anda wajib menyetujui pernyataan kebenaran data dan kesiapan fisik serta mental.',
+        ]);
+
         try {
-            $this->enrollmentService->enroll($user, $event);
+            $this->enrollmentService->enroll($user, $event, true);
 
             return redirect()->route('dashboard')->with('success', 'Pendaftaran kegiatan berhasil dikirim! Status saat ini: Menunggu Konfirmasi panitia DPD JULEHA Brebes.');
         } catch (DomainException|Exception $e) {

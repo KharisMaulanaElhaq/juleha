@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\EnrollmentStatus;
 use App\Enums\EventType;
 use App\Models\AuditLog;
+use App\Models\Consent;
 use App\Models\Enrollment;
 use App\Models\Event;
 use App\Models\ParticipantProfile;
@@ -441,6 +442,7 @@ class ParticipantPortalTest extends TestCase
             'consent' => true,
             'consent_at' => now(),
         ]);
+        Consent::grantPurpose($user->id, Consent::PURPOSE_ACCOUNT_AND_ACTIVITY, '1.0');
 
         $openEvent = Event::create([
             'title' => 'Bimtek Terbuka 2026',
@@ -454,7 +456,7 @@ class ParticipantPortalTest extends TestCase
         ]);
 
         // 1. Sukses mendaftar
-        $response = $this->actingAs($user)->post(route('enrollment.store', $openEvent->slug));
+        $response = $this->actingAs($user)->post(route('enrollment.store', $openEvent->slug), ['statement_agreed' => 1]);
         $response->assertRedirect(route('dashboard'));
         $response->assertSessionHas('success');
 
@@ -462,10 +464,11 @@ class ParticipantPortalTest extends TestCase
             'user_id' => $user->id,
             'event_id' => $openEvent->id,
             'status' => EnrollmentStatus::Menunggu->value,
+            'statement_agreed' => true,
         ]);
 
         // 2. Duplikat pendaftaran ke event yang sama ditolak (redirect back ke dashboard)
-        $duplicateResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $openEvent->slug));
+        $duplicateResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $openEvent->slug), ['statement_agreed' => 1]);
         $duplicateResponse->assertRedirect(route('dashboard'));
         $duplicateResponse->assertSessionHas('error');
 
@@ -480,7 +483,7 @@ class ParticipantPortalTest extends TestCase
             'location' => 'Brebes',
         ]);
 
-        $closedResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $closedEvent->slug));
+        $closedResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $closedEvent->slug), ['statement_agreed' => 1]);
         $closedResponse->assertRedirect(route('dashboard'));
         $closedResponse->assertSessionHas('error');
 
@@ -495,7 +498,7 @@ class ParticipantPortalTest extends TestCase
             'location' => 'Brebes',
         ]);
 
-        $fullResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $fullEvent->slug));
+        $fullResponse = $this->actingAs($user)->from(route('dashboard'))->post(route('enrollment.store', $fullEvent->slug), ['statement_agreed' => 1]);
         $fullResponse->assertRedirect(route('dashboard'));
         $fullResponse->assertSessionHas('error');
     }

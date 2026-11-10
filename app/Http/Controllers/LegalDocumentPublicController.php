@@ -77,4 +77,9 @@ class LegalDocumentPublicController extends Controller
     {
         return $this->show(LegalDocument::SLUG_HAK_CIPTA);
     }
+
+    public function kebijakanPembayaran(): View
+    {
+        return $this->show(LegalDocument::SLUG_KEBIJAKAN_PEMBAYARAN);
+    }
 }

@@ -57,10 +57,15 @@
                     <span class="font-semibold text-slate-700 dark:text-slate-200">{{ $event->remaining_quota }} dari {{ $event->quota }} kursi</span>
                 </div>
                 <div>
-                    <span class="text-slate-400 block mb-0.5">Kontribusi / Biaya</span>
+                    <span class="text-slate-400 block mb-0.5">Biaya Pendaftaran</span>
                     <span class="font-semibold text-slate-700 dark:text-slate-200">
-                        {{ $event->fee > 0 ? 'Rp ' . number_format($event->fee, 0, ',', '.') : 'Gratis / Disubsidi' }}
+                        {{ $event->formattedFee() }}
                     </span>
+                    @if($event->fee_description)
+                        <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            ({{ $event->fee_description }})
+                        </span>
+                    @endif
                 </div>
             </div>
         </div>

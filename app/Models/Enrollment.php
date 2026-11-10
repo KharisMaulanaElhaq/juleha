@@ -16,6 +16,8 @@ class Enrollment extends Model
         'user_id',
         'event_id',
         'status',
+        'statement_agreed',
+        'statement_agreed_at',
         'admin_notes',
     ];
 
@@ -23,6 +25,8 @@ class Enrollment extends Model
     {
         return [
             'status' => EnrollmentStatus::class,
+            'statement_agreed' => 'boolean',
+            'statement_agreed_at' => 'datetime',
         ];
     }
 

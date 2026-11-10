@@ -113,29 +113,38 @@
                     </div>
                 </div>
 
-                <!-- Persyaratan -->
+                <!-- Persyaratan Peserta -->
                 <div>
                     <h3 class="font-heading font-extrabold text-2xl text-slate-800 dark:text-white mb-5 flex items-center gap-2">
                         <i data-lucide="clipboard-list" class="w-6 h-6 text-brand dark:text-brand-dark"></i>
                         Persyaratan Peserta
                     </h3>
-                    <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
-                        @forelse ($event->requirements ?? [] as $p)
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="arrow-right" class="w-4 h-4 text-brand dark:text-brand-dark mt-1 flex-shrink-0"></i>
-                            <span>{{ $p }}</span>
-                        </li>
-                        @empty
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="arrow-right" class="w-4 h-4 text-brand dark:text-brand-dark mt-1 flex-shrink-0"></i>
-                            <span>Muslim baligh dan berakal sehat.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="arrow-right" class="w-4 h-4 text-brand dark:text-brand-dark mt-1 flex-shrink-0"></i>
-                            <span>Berkomitmen mengikuti seluruh sesi pembekalan materi dan praktik.</span>
-                        </li>
-                        @endforelse
-                    </ul>
+                    @if(!empty($event->requirements))
+                        @if(is_array($event->requirements))
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                                @foreach($event->requirements as $p)
+                                    <li class="flex items-start gap-3">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-1 flex-shrink-0"></i>
+                                        <span>{{ $p }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
+                                <p class="font-medium">{{ $event->requirements }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 italic">
+                                    * Panitia memeriksa kesesuaian nama dan NIK secara manual pada tahap Menunggu diperiksa. Aplikasi tidak meminta data kesehatan maupun foto KTP.
+                                </p>
+                            </div>
+                        @endif
+                    @else
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <p class="font-medium">Data diri (nama dan NIK) sesuai KTP; siap secara fisik dan mental.</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 italic">
+                                * Panitia memeriksa kesesuaian nama dan NIK secara manual pada tahap Menunggu diperiksa.
+                            </p>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -193,14 +202,25 @@
                         @endif
                     </p>
 
-                    <div class="space-y-4 mb-6 text-xs text-slate-300 bg-white/5 p-4 rounded-xl border border-white/10">
+                    <div class="space-y-3 mb-6 text-xs text-slate-300 bg-white/5 p-4 rounded-xl border border-white/10">
                         <div class="flex items-center justify-between">
-                            <span class="text-slate-400">Biaya / Kontribusi:</span>
-                            <span class="font-bold text-brand-dark-accent">
-                                {{ $event->fee > 0 ? 'Rp ' . number_format($event->fee, 0, ',', '.') : 'Gratis / Infaq' }}
+                            <span class="text-slate-400">Biaya Pendaftaran:</span>
+                            <span class="font-bold text-brand-dark-accent text-sm">
+                                {{ $event->formattedFee() }}
                             </span>
                         </div>
-                        <div class="flex items-center justify-between">
+                        @if($event->fee_description)
+                            <div class="pt-2 border-t border-white/10 text-[11px] text-slate-300">
+                                <span class="text-slate-400 block mb-0.5">Fasilitas Termasuk:</span>
+                                <span>{{ $event->fee_description }}</span>
+                            </div>
+                        @endif
+                        @if($event->fee_note)
+                            <div class="text-[11px] text-amber-300 bg-amber-400/10 p-2 rounded border border-amber-400/20">
+                                {{ $event->fee_note }}
+                            </div>
+                        @endif
+                        <div class="flex items-center justify-between pt-1 border-t border-white/10">
                             <span class="text-slate-400">Total Kuota:</span>
                             <span class="font-semibold text-white">
                                 {{ is_null($event->quota) ? 'Tanpa Batas Kuota' : $event->quota . ' Peserta' }}
@@ -223,10 +243,26 @@
                     </div>
 
                     @if ($event->canRegister())
-                        <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3.5 text-center flex items-center gap-2 shadow-lg">
-                            <span>Isi Formulir Pendaftaran</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </a>
+                        @if($event->hasUnsetFee())
+                            <div class="p-3.5 bg-amber-500/20 border border-amber-400/30 rounded-xl text-center text-xs text-amber-200 mb-3 leading-relaxed">
+                                Biaya pendaftaran kegiatan ini belum ditetapkan oleh panitia (<strong>Biaya akan diumumkan</strong>). Pembayaran dan pendaftaran online belum dibuka.
+                            </div>
+                            <button type="button" disabled class="w-full py-3 px-4 rounded-xl text-xs font-semibold bg-white/10 text-slate-400 cursor-not-allowed flex items-center justify-center gap-2 border border-white/15 mb-2.5">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                                <span>Menunggu Pengumuman Biaya</span>
+                            </button>
+                            <a href="{{ $waLink }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="btn-accent w-full justify-center text-xs py-2.5 text-center flex items-center gap-2 mb-2">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Tanya Jadwal Biaya via WhatsApp</span>
+                            </a>
+                        @else
+                            <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3.5 text-center flex items-center gap-2 shadow-lg">
+                                <span>Isi Formulir Pendaftaran</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                        @endif
                     @else
                         <!-- Kotak Penjelasan Alasan Ramah -->
                         <div class="p-3.5 bg-white/10 border border-white/20 rounded-xl text-center text-xs text-slate-200 mb-3 leading-relaxed">

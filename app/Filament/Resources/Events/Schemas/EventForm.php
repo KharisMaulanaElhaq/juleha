@@ -71,9 +71,17 @@ class EventForm
 
                             Textarea::make('description')
                                 ->label('Deskripsi & Silabus Pelatihan')
-                                ->placeholder('Tuliskan rincian materi, persyaratan peserta, dan fasilitas yang didapatkan...')
+                                ->placeholder('Tuliskan rincian materi dan penjelasan kegiatan...')
                                 ->helperText('Penjelasan lengkap mengenai materi teori dan praktik sembelih.')
-                                ->rows(5)
+                                ->rows(4)
+                                ->columnSpan(2),
+
+                            Textarea::make('requirements')
+                                ->label('Syarat Peserta')
+                                ->default('Data diri (nama dan NIK) sesuai KTP; siap secara fisik dan mental.')
+                                ->placeholder('Contoh: Data diri (nama dan NIK) sesuai KTP; siap secara fisik dan mental.')
+                                ->helperText('Ditampilkan kepada calon peserta di halaman kegiatan sebelum proses pendaftaran & pembayaran.')
+                                ->rows(2)
                                 ->columnSpan(2),
                         ]),
                     ]),
@@ -137,13 +145,12 @@ class EventForm
                                 ->columnSpan(1),
 
                             TextInput::make('fee')
-                                ->label('Biaya Kontribusi (Rp)')
-                                ->placeholder('0')
-                                ->helperText('Ketik 0 jika kegiatan gratis / disubsidi.')
+                                ->label('Biaya pendaftaran (Rp)')
+                                ->placeholder('Kosongkan jika belum ditetapkan')
+                                ->helperText('Kosongkan jika belum ditetapkan ("Biaya akan diumumkan"), atau isi 0 untuk Gratis.')
                                 ->numeric()
                                 ->prefix('Rp')
-                                ->default(0)
-                                ->required()
+                                ->nullable()
                                 ->columnSpan(1),
 
                             Select::make('status')
@@ -157,6 +164,19 @@ class EventForm
                                 ])
                                 ->default('open')
                                 ->required()
+                                ->columnSpan(1),
+
+                            TextInput::make('fee_description')
+                                ->label('Rincian Fasilitas Termasuk (Apa Saja yang Didapatkan)')
+                                ->placeholder('Contoh: Modul pelatihan, konsumsi, sertifikat pelatihan, dan biaya uji kompetensi LSP')
+                                ->helperText('Rincian biaya yang akan ditampilkan secara transparan kepada calon peserta.')
+                                ->maxLength(255)
+                                ->columnSpan(2),
+
+                            TextInput::make('fee_note')
+                                ->label('Catatan Biaya (Opsional)')
+                                ->placeholder('Contoh: Biaya sudah termasuk uji LSP tanpa pungutan tambahan.')
+                                ->maxLength(255)
                                 ->columnSpan(1),
                         ]),
                     ]),

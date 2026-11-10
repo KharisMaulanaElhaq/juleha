@@ -140,6 +140,7 @@
                     <li><a href="{{ route('program.show', 'qurban') }}" class="text-slate-400 text-sm hover:text-brand-highlight transition-colors">Pelayanan Qurban</a></li>
                     <li><a href="{{ route('program.show', 'bimtek-pelatihan') }}" class="text-slate-400 text-sm hover:text-brand-highlight transition-colors">Bimtek &amp; Pelatihan</a></li>
                     <li><a href="{{ route('program.show', 'sertifikasi-kompetensi-bnsp') }}" class="text-slate-400 text-sm hover:text-brand-highlight transition-colors">Sertifikasi Kompetensi BNSP</a></li>
+                    <li><a href="{{ route('layanan-biaya') }}" class="text-slate-400 text-sm hover:text-brand-highlight transition-colors">Transparansi Layanan &amp; Biaya</a></li>
                 </ul>
             </div>
 
@@ -179,7 +180,7 @@
             <!-- Copyright & Template Attribution -->
             <div>
                 <p class="text-slate-400 text-sm">
-                    &copy; {{ date('Y') }} <span class="text-slate-200 font-semibold">DPD JULEHA Kabupaten Brebes</span>. Hak cipta dilindungi.
+                    &copy; {{ date('Y') }} <span class="text-slate-200 font-semibold">{{ setting('site_name', 'DPD JULEHA Kabupaten Brebes') }}</span>. Hak cipta dilindungi.
                 </p>
                 <!-- Atribusi Template K29Solutions & ThemeWagon (Dipertahankan) -->
                 <p class="text-slate-400 text-xs mt-1">
@@ -187,13 +188,37 @@
                 </p>
             </div>
 
-            <!-- Legal Links -->
+            @php
+                try {
+                    $publishedLegalSlugs = \Illuminate\Support\Facades\Schema::hasTable('legal_documents')
+                        ? \App\Models\LegalDocument::where('status', \App\Models\LegalDocument::STATUS_PUBLISHED)->pluck('slug')->flip()->all()
+                        : [];
+                } catch (\Throwable $e) {
+                    $publishedLegalSlugs = [];
+                }
+            @endphp
+
+            <!-- Legal & Information Links (Hanya dokumen terbit yang ditampilkan) -->
             <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
-                <a href="{{ route('kebijakan-privasi') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Kebijakan Privasi</a>
-                <a href="{{ route('syarat-ketentuan') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Syarat &amp; Ketentuan</a>
-                <a href="{{ route('penyimpanan-perangkat') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Penyimpanan Perangkat</a>
-                <a href="{{ route('disclaimer') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Disclaimer</a>
-                <a href="{{ route('hak-cipta') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Hak Cipta &amp; Atribusi</a>
+                <a href="{{ route('layanan-biaya') }}" class="text-slate-400 hover:text-brand-highlight transition-colors font-medium">Layanan &amp; Biaya</a>
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_KEBIJAKAN_PRIVASI]))
+                    <a href="{{ route('kebijakan-privasi') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Kebijakan Privasi</a>
+                @endif
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_SYARAT_KETENTUAN]))
+                    <a href="{{ route('syarat-ketentuan') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Syarat &amp; Ketentuan</a>
+                @endif
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_KEBIJAKAN_PEMBAYARAN]))
+                    <a href="{{ route('kebijakan-pembayaran') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Kebijakan Pembayaran</a>
+                @endif
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_PENYIMPANAN_PERANGKAT]))
+                    <a href="{{ route('penyimpanan-perangkat') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Penyimpanan Perangkat</a>
+                @endif
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_DISCLAIMER]))
+                    <a href="{{ route('disclaimer') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Disclaimer</a>
+                @endif
+                @if(isset($publishedLegalSlugs[\App\Models\LegalDocument::SLUG_HAK_CIPTA]))
+                    <a href="{{ route('hak-cipta') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Hak Cipta &amp; Atribusi</a>
+                @endif
                 <a href="{{ route('data-rights.create') }}" class="text-slate-400 hover:text-brand-highlight transition-colors">Permintaan Hak Data</a>
             </div>
         </div>

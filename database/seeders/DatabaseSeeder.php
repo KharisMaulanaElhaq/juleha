@@ -274,9 +274,9 @@ class DatabaseSeeder extends Seeder
                 'sort_order' => 3,
             ],
             [
-                'category' => 'Kurban & Jasa',
+                'category' => 'Kurban & Edukasi',
                 'question' => 'Apakah panitia masjid dapat mengundang instruktur JULEHA untuk pelatihan internal?',
-                'answer' => 'Ya, DPD JULEHA Brebes melayani permohonan narasumber dan pendampingan kurban untuk takmir masjid di 17 kecamatan. Silakan hubungi nomor WhatsApp sekretariat kami.',
+                'answer' => 'DPD JULEHA Brebes siap membantu permohonan narasumber dan pendampingan edukasi kurban untuk takmir masjid di wilayah Kabupaten Brebes sesuai ketersediaan relawan juru sembelih. Layanan ini dilayani melalui koordinasi langsung dengan sekretariat, bukan melalui pemesanan daring.',
                 'sort_order' => 4,
             ],
         ];

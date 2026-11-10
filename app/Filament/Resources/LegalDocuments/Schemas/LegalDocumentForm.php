@@ -38,6 +38,7 @@ class LegalDocumentForm
                                     LegalDocument::SLUG_PENYIMPANAN_PERANGKAT => 'penyimpanan-perangkat (/penyimpanan-perangkat)',
                                     LegalDocument::SLUG_DISCLAIMER => 'disclaimer (/disclaimer)',
                                     LegalDocument::SLUG_HAK_CIPTA => 'hak-cipta-dan-atribusi (/hak-cipta)',
+                                    LegalDocument::SLUG_KEBIJAKAN_PEMBAYARAN => 'kebijakan-pembayaran (/kebijakan-pembayaran)',
                                 ])
                                 ->required()
                                 ->unique(ignoreRecord: true)

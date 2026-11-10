@@ -165,7 +165,7 @@ class EventRegistrationRulesAndQuotaTest extends TestCase
         app(EnrollmentService::class)->enroll($user1, $event);
 
         // User 2 melakukan POST langsung ke route pendaftaran
-        $response = $this->actingAs($user2)->post(route('enrollment.store', $event->slug));
+        $response = $this->actingAs($user2)->post(route('enrollment.store', $event->slug), ['statement_agreed' => 1]);
 
         $response->assertRedirect(route('bimtek.show', $event->slug));
         $response->assertSessionHas('error', 'Maaf, kuota kegiatan ini sudah penuh.');

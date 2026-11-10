@@ -25,6 +25,8 @@ class LegalDocument extends Model
 
     public const SLUG_HAK_CIPTA = 'hak-cipta-dan-atribusi';
 
+    public const SLUG_KEBIJAKAN_PEMBAYARAN = 'kebijakan-pembayaran';
+
     protected $fillable = [
         'slug',
         'title',
@@ -65,6 +67,27 @@ class LegalDocument extends Model
     public function isDraft(): bool
     {
         return $this->status === self::STATUS_DRAFT;
+    }
+
+    public function hasUnfilledPlaceholders(?string $text = null): bool
+    {
+        $target = $text ?? (string) $this->content;
+
+        return self::textHasPlaceholders($target);
+    }
+
+    public static function textHasPlaceholders(?string $text): bool
+    {
+        return (bool) preg_match('/\[ISI[^\]]*\]/i', (string) $text);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (LegalDocument $doc) {
+            if ($doc->status === self::STATUS_PUBLISHED && $doc->hasUnfilledPlaceholders()) {
+                throw new \DomainException('Dokumen tidak dapat diterbitkan karena masih memuat placeholder [ISI] yang belum diisi oleh pengurus.');
+            }
+        });
     }
 
     public static function findPublished(string $slug): ?self

@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -24,6 +25,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\HtmlString;
 
 class ManageSettings extends Page implements HasForms
 {
@@ -152,6 +154,9 @@ class ManageSettings extends Page implements HasForms
             'privacy_request_sla_days' => (string) ($allSettings['privacy_request_sla_days'] ?? '3'),
             'privacy_officer_name' => $allSettings['privacy_officer_name'] ?? '',
             'privacy_contact_email' => $allSettings['privacy_contact_email'] ?? '',
+
+            'payment_service_fee_percent' => (string) ($allSettings['payment_service_fee_percent'] ?? '3.00'),
+            'payment_service_fee_cap' => (string) ($allSettings['payment_service_fee_cap'] ?? ''),
         ]);
     }
 
@@ -540,6 +545,50 @@ class ManageSettings extends Page implements HasForms
                                             ->columnSpan(2),
                                     ]),
                             ]),
+
+                        // Tab 9: Pengaturan Pembayaran
+                        Tab::make('Pengaturan Pembayaran')
+                            ->icon('heroicon-o-credit-card')
+                            ->schema([
+                                Section::make('Biaya Layanan Pembayaran Online (Midtrans)')
+                                    ->description('Konfigurasi biaya layanan pembayaran yang ditanggung oleh peserta untuk pendaftaran kegiatan online.')
+                                    ->icon('heroicon-o-banknotes')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('payment_service_fee_percent')
+                                            ->label('Persentase Biaya Layanan (%)')
+                                            ->numeric()
+                                            ->default('3.00')
+                                            ->placeholder('3.00')
+                                            ->helperText('Default 3,00 (3% dari biaya pendaftaran kegiatan, dihitung dan dibulatkan ke atas ke Rupiah penuh oleh server).')
+                                            ->required()
+                                            ->columnSpan(1),
+
+                                        TextInput::make('payment_service_fee_cap')
+                                            ->label('Batas Maksimal Biaya Layanan (Cap Rp, Opsional)')
+                                            ->numeric()
+                                            ->placeholder('Kosongkan jika tanpa batas')
+                                            ->helperText('Batas atas biaya layanan dalam Rupiah. Kosongkan jika tanpa batas maksimal.')
+                                            ->nullable()
+                                            ->columnSpan(1),
+
+                                        Placeholder::make('payment_compliance_notice')
+                                            ->label('Peringatan Tarif & Transparansi Biaya Layanan')
+                                            ->content(new HtmlString('
+                                                <div class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/50 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+                                                    <p class="font-bold text-sm text-amber-800 dark:text-amber-300">
+                                                        Peringatan Kepatuhan Midtrans & Kebijakan Organisasi:
+                                                    </p>
+                                                    <ul class="list-disc list-inside space-y-1">
+                                                        <li>Tarif gerbang pembayaran Midtrans berbeda-beda untuk tiap metode (QRIS, Virtual Account, Kartu Kredit, atau E-Wallet).</li>
+                                                        <li>Biaya layanan yang melebihi biaya transaksi sebenarnya menjadi pemasukan resmi DPD yang harus dicatat dalam pembukuan organisasi dan dijelaskan secara terbuka dalam dokumen <strong>Kebijakan Pembayaran</strong>.</li>
+                                                        <li>Seluruh pembayaran online semata-mata untuk biaya pendaftaran jasa pelatihan/sertifikasi kegiatan resmi DPD JULEHA Brebes. Tidak ada transaksi penjualan hewan.</li>
+                                                    </ul>
+                                                </div>
+                                            '))
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
                     ]),
             ]);
     }
@@ -670,6 +719,10 @@ class ManageSettings extends Page implements HasForms
         Setting::set('privacy_request_sla_days', (string) ($state['privacy_request_sla_days'] ?? '3'), 'privacy');
         Setting::set('privacy_officer_name', trim($state['privacy_officer_name'] ?? ''), 'privacy');
         Setting::set('privacy_contact_email', trim($state['privacy_contact_email'] ?? ''), 'privacy');
+
+        // 11. Simpan Pengaturan Pembayaran & Biaya Layanan
+        Setting::set('payment_service_fee_percent', trim($state['payment_service_fee_percent'] ?? '3.00'), 'payment');
+        Setting::set('payment_service_fee_cap', trim($state['payment_service_fee_cap'] ?? ''), 'payment');
 
         $this->rememberData();
         Setting::clearCache();

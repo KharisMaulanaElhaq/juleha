@@ -383,18 +383,18 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="text-xs text-slate-500">
-                        Infaq: <span class="font-bold text-slate-800 dark:text-slate-200">{{ $event->fee > 0 ? 'Rp ' . number_format($event->fee, 0, ',', '.') : 'Gratis / Infaq' }}</span>
+                        Biaya: <span class="font-bold text-slate-800 dark:text-slate-200">{{ $event->formattedFee() }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('bimtek.show', $event->slug) }}" class="inline-flex items-center text-xs py-2 px-3.5 rounded-lg font-semibold font-heading border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition">
                             Detail
                         </a>
-                        @if($canRegister)
+                        @if($canRegister && ! $event->hasUnsetFee())
                             <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary text-xs py-2.5 px-4 flex items-center gap-1.5">
                                 <i data-lucide="clipboard-check" class="w-4 h-4"></i>
                                 <span>Daftar Bimtek</span>
                             </a>
-                        @else
+                        @elseif(! $canRegister)
                             <a href="{{ setting_wa_link('Halo Panitia DPD JULEHA Brebes, saya ingin bertanya tentang kegiatan ' . $event->title) }}" target="_blank" rel="noopener" class="btn-outline text-xs py-2 px-3 text-emerald-600 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 inline-flex items-center gap-1.5">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                 <span>Tanya Panitia</span>

@@ -26,8 +26,8 @@ class ProgramSeeder extends Seeder
                 'title' => 'Penyembelihan Hewan Aqiqah',
                 'slug' => 'penyembelihan-aqiqah',
                 'category' => 'Layanan Masyarakat',
-                'summary' => 'Layanan pendampingan dan pelaksanaan penyembelihan hewan aqiqah yang sesuai syariat Islam dan standar higienis di wilayah Kabupaten Brebes.',
-                'description' => '<p>DPD JULEHA Kabupaten Brebes menyediakan layanan pendampingan dan pelaksanaan penyembelihan hewan aqiqah untuk masyarakat. Seluruh proses dilakukan oleh juru sembelih yang memahami fiqih penyembelihan, adab ihsan terhadap hewan, dan higienitas penanganan karkas.</p><p>Kami berkomitmen memastikan setiap hewan aqiqah disembelih dengan doa dan niat yang benar, cepat, memutus saluran pernapasan, makanan, dan pembuluh darah leher secara sempurna tanpa menimbulkan rasa sakit berkepanjangan pada hewan.</p>',
+                'summary' => 'Layanan penyembelihan dan pengolahan hingga siap dimasak oleh juru sembelih halal DPD JULEHA Kabupaten Brebes. Biaya disepakati langsung dengan juru sembelih.',
+                'description' => '<p>Layanan penyembelihan dan pengolahan hingga siap dimasak oleh juru sembelih halal DPD JULEHA Kabupaten Brebes. Biaya disepakati langsung dengan juru sembelih. DPD JULEHA tidak menjual maupun menyediakan hewan, dan layanan ini tidak dibayar melalui website.</p><p>Seluruh proses dilakukan oleh juru sembelih yang memahami fiqih penyembelihan, adab ihsan terhadap hewan, dan higienitas penanganan karkas tanpa menimbulkan rasa sakit berkepanjangan pada hewan.</p>',
                 'icon' => 'heart',
                 'lsp_name' => null,
                 'features' => [
@@ -54,8 +54,8 @@ class ProgramSeeder extends Seeder
                 'title' => 'Qurban',
                 'slug' => 'qurban',
                 'category' => 'Layanan Masyarakat',
-                'summary' => 'Pendampingan dan pelayanan penyembelihan hewan qurban saat Iduladha untuk panitia masjid, musholla, instansi, maupun warga di Kabupaten Brebes.',
-                'description' => '<p>Program Qurban DPD JULEHA Kabupaten Brebes hadir untuk membantu panitia kurban masjid dan instansi dalam melaksanakan ibadah qurban secara tertib syar\'i, aman, dan higienis.</p><p>Relawan dan juru sembelih DPD JULEHA mengutamakan teknik perebahan (handling) yang tenang tanpa membanting hewan, penggunaan bilah yang sangat tajam, serta pemotongan 3 saluran leher dalam satu tarikan/dorongan untuk menjaga keabsahan kurban para mudhahhi.</p>',
+                'summary' => 'Layanan penyembelihan dan pengolahan hingga siap dimasak oleh juru sembelih halal DPD JULEHA Kabupaten Brebes. Biaya disepakati langsung dengan juru sembelih.',
+                'description' => '<p>Layanan penyembelihan dan pengolahan hingga siap dimasak oleh juru sembelih halal DPD JULEHA Kabupaten Brebes. Biaya disepakati langsung dengan juru sembelih. DPD JULEHA tidak menjual maupun menyediakan hewan, dan layanan ini tidak dibayar melalui website.</p><p>Relawan dan juru sembelih DPD JULEHA mengutamakan teknik perebahan (handling) yang tenang tanpa membanting hewan, penggunaan bilah yang sangat tajam, serta pemotongan 3 saluran leher dalam satu tarikan/dorongan untuk menjaga keabsahan kurban para mudhahhi.</p>',
                 'icon' => 'award',
                 'lsp_name' => null,
                 'features' => [

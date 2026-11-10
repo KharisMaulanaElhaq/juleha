@@ -17,6 +17,12 @@
         <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed line-clamp-3 sm:line-clamp-none" data-aos="fade-up" data-aos-delay="200">
             Inisiatif terpadu untuk memastikan pelaksanaan penyembelihan hewan di Kabupaten Brebes senantiasa syar'i, amanah, beradab, dan terstandar kompetensinya.
         </p>
+        <div class="mt-5" data-aos="fade-up" data-aos-delay="250">
+            <a href="{{ route('layanan-biaya') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/20 transition backdrop-blur-sm">
+                <i data-lucide="scale" class="w-4 h-4 text-brand-highlight"></i>
+                <span>Transparansi Layanan &amp; Biaya</span>
+            </a>
+        </div>
     </div>
 </section>
 

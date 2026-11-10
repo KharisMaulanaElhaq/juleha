@@ -29,7 +29,10 @@ class Event extends Model
         'location',
         'quota',
         'fee',
+        'fee_description',
+        'fee_note',
         'description',
+        'requirements',
         'curriculum',
         'status',
     ];
@@ -227,6 +230,45 @@ class Event extends Model
     public function isFinished(): bool
     {
         return $this->registrationState() === EventRegistrationState::Finished;
+    }
+
+    /**
+     * Format tampilan biaya pendaftaran kegiatan (SSOT):
+     * - Null / belum ditetapkan: 'Biaya akan diumumkan'
+     * - 0: 'Gratis'
+     * - > 0: 'Rp 500.000' (pemisah ribuan titik)
+     */
+    public function formattedFee(): string
+    {
+        if ($this->fee === null) {
+            return 'Biaya akan diumumkan';
+        }
+
+        if ($this->fee === 0) {
+            return 'Gratis';
+        }
+
+        return 'Rp '.number_format($this->fee, 0, ',', '.');
+    }
+
+    public function isFeeAnnounced(): bool
+    {
+        return $this->fee !== null;
+    }
+
+    public function isFree(): bool
+    {
+        return $this->fee === 0;
+    }
+
+    public function hasFixedFee(): bool
+    {
+        return $this->fee !== null && $this->fee > 0;
+    }
+
+    public function hasUnsetFee(): bool
+    {
+        return $this->fee === null;
     }
 
     /**

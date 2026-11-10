@@ -110,7 +110,7 @@ class EventMaterialController extends Controller
     /**
      * Pratinjau dokumen PDF di browser (inline).
      */
-    public function preview(Request $request, Event $event, Material $material): BinaryFileResponse|RedirectResponse
+    public function preview(Request $request, Event $event, Material $material): StreamedResponse|BinaryFileResponse|RedirectResponse
     {
         if (! Auth::check()) {
             return redirect()->route('login')->with('info', 'Silakan masuk terlebih dahulu.');
@@ -148,13 +148,11 @@ class EventMaterialController extends Controller
             'downloaded_at' => now(),
         ]);
 
-        $fullPath = $disk->path($path);
         $safeFilename = Str::slug($material->title).'.pdf';
 
-        return response()->file($fullPath, [
+        return $disk->response($path, $safeFilename, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$safeFilename.'"',
-        ]);
+        ], 'inline');
     }
 
     /**

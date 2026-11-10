@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\ParticipantAuthController;
 use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\DataRequestController;
+use App\Http\Controllers\LayananBiayaController;
 use App\Http\Controllers\LegalDocumentPublicController;
 use App\Http\Controllers\Participant\AttendanceScanController;
 use App\Http\Controllers\Participant\CertificateController;
@@ -124,6 +125,9 @@ Route::get('/program/{slug}', function (string $slug) {
         'otherPrograms' => $otherPrograms,
     ]);
 })->name('program.show');
+
+// Transparansi Layanan & Biaya Resmi
+Route::get('/layanan-dan-biaya', [LayananBiayaController::class, 'index'])->name('layanan-biaya');
 
 // Bimbingan Teknis (Bimtek)
 Route::get('/bimtek', function () {
@@ -333,6 +337,7 @@ Route::get('/kontak', function () {
 // Dokumen Hukum Publik & Riwayat Versi
 Route::get('/kebijakan-privasi', [LegalDocumentPublicController::class, 'kebijakanPrivasi'])->name('kebijakan-privasi');
 Route::get('/syarat-ketentuan', [LegalDocumentPublicController::class, 'syaratKetentuan'])->name('syarat-ketentuan');
+Route::get('/kebijakan-pembayaran', [LegalDocumentPublicController::class, 'kebijakanPembayaran'])->name('kebijakan-pembayaran');
 Route::get('/penyimpanan-perangkat', [LegalDocumentPublicController::class, 'penyimpananPerangkat'])->name('penyimpanan-perangkat');
 Route::get('/disclaimer', [LegalDocumentPublicController::class, 'disclaimer'])->name('disclaimer');
 Route::get('/hak-cipta', [LegalDocumentPublicController::class, 'hakCipta'])->name('hak-cipta');

@@ -66,6 +66,7 @@
                 <a href="{{ route('pengurus') }}" class="nav-link text-sm {{ request()->routeIs('pengurus') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Pengurus</a>
                 <a href="{{ route('program.index') }}" class="nav-link text-sm {{ request()->routeIs('program.*') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Program</a>
                 <a href="{{ route('bimtek.index') }}" class="nav-link text-sm {{ request()->routeIs('bimtek.*') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Bimtek</a>
+                <a href="{{ route('layanan-biaya') }}" class="nav-link text-sm {{ request()->routeIs('layanan-biaya') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Layanan &amp; Biaya</a>
                 <a href="{{ route('berita.index') }}" class="nav-link text-sm {{ request()->routeIs('berita.*') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Berita</a>
                 <a href="{{ route('galeri') }}" class="nav-link text-sm {{ request()->routeIs('galeri') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Galeri</a>
                 <a href="{{ route('kontak') }}" class="nav-link text-sm {{ request()->routeIs('kontak') ? 'text-brand dark:text-brand-dark font-semibold' : 'text-slate-700 dark:text-slate-200' }}">Kontak</a>
@@ -172,6 +173,9 @@
             </a>
             <a href="{{ route('bimtek.index') }}" class="flex items-center min-h-[48px] px-3.5 rounded-xl text-base font-medium {{ request()->routeIs('bimtek.*') ? 'bg-brand/20 text-brand-highlight font-semibold' : 'text-slate-200 hover:bg-white/5' }}">
                 <span>Jadwal Bimtek</span>
+            </a>
+            <a href="{{ route('layanan-biaya') }}" class="flex items-center min-h-[48px] px-3.5 rounded-xl text-base font-medium {{ request()->routeIs('layanan-biaya') ? 'bg-brand/20 text-brand-highlight font-semibold' : 'text-slate-200 hover:bg-white/5' }}">
+                <span>Layanan &amp; Biaya</span>
             </a>
             <a href="{{ route('berita.index') }}" class="flex items-center min-h-[48px] px-3.5 rounded-xl text-base font-medium {{ request()->routeIs('berita.*') ? 'bg-brand/20 text-brand-highlight font-semibold' : 'text-slate-200 hover:bg-white/5' }}">
                 <span>Berita &amp; Artikel</span>
