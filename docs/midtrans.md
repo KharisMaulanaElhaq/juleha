@@ -132,3 +132,4 @@ Sebelum mengaktifkan `MIDTRANS_ENV=production`:
 | **Tombol Bayar Tidak Muncul** | Pengaturan `midtrans_enabled` belum diaktifkan atau konfigurasi kunci belum lengkap. | Buka menu Pengaturan Pembayaran di panel admin, aktifkan opsi "Aktifkan Pembayaran Online". |
 | **Order ID Duplikat (400)** | Percobaan pembuatan Snap token dengan order_id yang pernah dibuat sebelumnya. | Sistem secara otomatis men-generate kode acak baru `JLH-YYMM-XXXXXX` jika pembayaran sebelumnya dibatalkan atau kedaluwarsa. |
 | **Refund Tidak Tersedia di Dasbor Midtrans** | Metode pembayaran tertentu (misal: VA Bank Mandiri/BCA lama) tidak mendukung refund API langsung. | Gunakan transfer manual oleh Bendahara dan tandai selesai di menu Pengembalian Dana dengan bukti referensi. |
+

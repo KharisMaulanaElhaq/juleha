@@ -66,3 +66,4 @@ class PaymentResource extends Resource
         ];
     }
 }
+

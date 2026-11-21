@@ -53,3 +53,4 @@ class RefundPolicy
         return $user->isSuperAdmin();
     }
 }
+
