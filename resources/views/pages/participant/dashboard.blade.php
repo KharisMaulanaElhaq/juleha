@@ -33,14 +33,56 @@
         </div>
     </div>
 
+
     <!-- ========================================================= -->
-    <!-- 2. GRID DUA KOLOM DESKTOP: AKSI UTAMA & UBIN MENU         -->
+    <!-- 2. PENGINGAT YANG PERLU DITINDAKLANJUTI (PALING ATAS)     -->
+    <!-- ========================================================= -->
+    @if(! empty($missingProfileFields))
+        @php
+            $shortMap = [
+                'Nama Lengkap Sesuai KTP' => 'Nama KTP',
+                'Nomor Induk Kependudukan (NIK)' => 'NIK',
+                'Nomor WhatsApp' => 'WhatsApp',
+                'Kecamatan / Domisili' => 'Kecamatan',
+            ];
+            $fieldsText = implode(', ', array_map(fn ($field) => $shortMap[$field] ?? $field, $missingProfileFields));
+        @endphp
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl portal-badge-warning border portal-border shadow-xs">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+                <i data-lucide="user-round-pen" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <div class="min-w-0">
+                    <p class="font-bold text-sm sm:text-base">Lengkapi profil Anda ({{ count($missingProfileFields) }} data lagi)</p>
+                    <p class="text-xs sm:text-sm mt-0.5">Dibutuhkan untuk pendaftaran dan sertifikat: {{ $fieldsText }}.</p>
+                </div>
+            </div>
+            <a href="{{ route('participant.profile') }}"
+               class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl portal-btn-primary font-semibold text-sm shadow-xs shrink-0 w-full sm:w-auto">
+                <span>Lengkapi Profil</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+    @endif
+
+    @if($profile && ! $profile->hasCurrentConsent())
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60 shadow-xs">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+                <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"></i>
+                <p class="text-sm">Persetujuan data sertifikasi perlu diperbarui sebelum daftar uji kompetensi.</p>
+            </div>
+            <a href="{{ route('participant.profile', ['step' => 2]) }}#persetujuan-data"
+               class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl border border-amber-300 dark:border-amber-700 font-semibold text-sm text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition shrink-0 w-full sm:w-auto">
+                <span>Perbarui persetujuan data</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+    @endif
+
+    <!-- ========================================================= -->
+    <!-- 3. KARTU KEGIATAN HARI INI + RINGKASAN AKUN               -->
     <!-- ========================================================= -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- ==================== KOLOM KIRI: KARTU AKSI UTAMA & PERINGATAN DATA ==================== -->
-        <div class="lg:col-span-7 space-y-4">
-            
+        <div class="lg:col-span-8 min-w-0">
             @if($primarySession && $primarySessionAttended)
                 <!-- KONDISI D: SUDAH ABSEN (KARTU HIJAU LEMBUT) -->
                 <div class="portal-card p-5 sm:p-6 border-t-2 border-[var(--gold)] flex flex-col justify-between space-y-4">
@@ -217,146 +259,46 @@
 
             @endif
 
-            <!-- ==================== BARIS KELENGKAPAN DATA (DI BAWAH KARTU AKSI UTAMA) ==================== -->
-            @if(! empty($missingProfileFields))
-                @php
-                    $countMissing = count($missingProfileFields);
-                    $shortMap = [
-                        'Nama Lengkap Sesuai KTP' => 'Nama KTP',
-                        'Nomor Induk Kependudukan (NIK)' => 'NIK',
-                        'Nomor WhatsApp' => 'WhatsApp',
-                        'Kecamatan / Domisili' => 'Kecamatan',
-                    ];
-                    $shortList = array_map(fn($f) => $shortMap[$f] ?? $f, $missingProfileFields);
-                    $fieldsText = implode(', ', $shortList);
-                @endphp
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl portal-badge-warning border portal-border text-xs sm:text-sm shadow-xs">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                        <span>Data Anda <strong>tinggal {{ $countMissing }} lagi</strong>: {{ $fieldsText }}</span>
-                    </div>
-                    <a href="{{ route('participant.profile') }}"
-                       class="inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-lg portal-btn-primary font-semibold text-xs transition self-start sm:self-auto shrink-0 shadow-xs">
-                        <span>Lengkapi</span>
-                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                    </a>
-                </div>
-            @endif
-
-            @if($profile && ! $profile->hasCurrentConsent())
-                <!-- Baris Tipis: Perbarui Persetujuan Data -->
-                <div class="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60 text-xs shadow-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400"></i>
-                        <span class="truncate">Persetujuan data sertifikasi perlu diperbarui sebelum daftar uji kompetensi.</span>
-                    </div>
-                    <a href="{{ route('participant.profile', ['step' => 2]) }}#persetujuan-data"
-                       class="inline-flex items-center justify-center gap-1 font-semibold text-amber-900 dark:text-amber-100 underline hover:no-underline shrink-0">
-                        <span>Perbarui persetujuan data</span>
-                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                    </a>
-                </div>
-            @endif
-
         </div>
 
-        <!-- ==================== KOLOM KANAN: UBIN MENU (SEPAKET IKON & TEKS KONSISTEN) ==================== -->
-        <div class="lg:col-span-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-3 items-stretch">
-            
-            <!-- Ubin 1: Kegiatan Saya -->
-            <a href="#kegiatan-saya"
-               class="portal-card p-4 hover:border-purple-300 dark:hover:border-purple-700 transition flex flex-col justify-between group">
-                <div class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center transition-transform group-hover:scale-105">
+        <!-- Ringkasan satu kartu (bukan ubin terpisah) agar tidak mengulang menu samping -->
+        <nav aria-label="Ringkasan akun" class="lg:col-span-4 portal-card p-2">
+            <a href="#kegiatan-saya" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[var(--primary-light)] transition group">
+                <span class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center shrink-0">
                     <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-                </div>
-                <div class="mt-3">
-                    <div class="font-bold text-sm portal-text group-hover:text-[var(--primary)] transition">
-                        Kegiatan Saya
-                    </div>
-                    <div class="text-[11px] portal-text-muted mt-0.5">
-                        {{ $myEnrollments->count() }} pelatihan terdaftar
-                    </div>
-                </div>
+                </span>
+                <span class="flex-1 min-w-0">
+                    <span class="block text-xs portal-text-muted">Kegiatan terdaftar</span>
+                    <span class="block font-bold portal-text">{{ $myEnrollments->count() }} kegiatan</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 portal-text-muted group-hover:translate-x-0.5 transition"></i>
             </a>
-
-            <!-- Ubin 2: Materi -->
-            <a href="#materi"
-               class="portal-card p-4 hover:border-purple-300 dark:hover:border-purple-700 transition flex flex-col justify-between group">
-                <div class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center transition-transform group-hover:scale-105">
-                    <i data-lucide="book-open" class="w-5 h-5"></i>
-                </div>
-                <div class="mt-3">
-                    <div class="font-bold text-sm portal-text group-hover:text-[var(--primary)] transition">
-                        Materi
-                    </div>
-                    <div class="text-[11px] portal-text-muted mt-0.5">
-                        Modul & bahan ajar
-                    </div>
-                </div>
+            <a href="{{ route('participant.profile') }}#riwayat" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[var(--primary-light)] transition group">
+                <span class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center shrink-0">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                </span>
+                <span class="flex-1 min-w-0">
+                    <span class="block text-xs portal-text-muted">Riwayat absen</span>
+                    <span class="block font-bold portal-text">{{ $myAttendances->count() }} kali hadir</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 portal-text-muted group-hover:translate-x-0.5 transition"></i>
             </a>
-
-            <!-- Ubin 3: Sertifikat -->
-            <a href="{{ route('participant.certificates') }}"
-               class="portal-card p-4 hover:border-purple-300 dark:hover:border-purple-700 transition flex flex-col justify-between group">
-                <div class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center transition-transform group-hover:scale-105">
+            <a href="{{ route('participant.certificates') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[var(--primary-light)] transition group">
+                <span class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center shrink-0">
                     <i data-lucide="award" class="w-5 h-5"></i>
-                </div>
-                <div class="mt-3">
-                    <div class="font-bold text-sm portal-text group-hover:text-[var(--primary)] transition">
-                        Sertifikat
-                    </div>
-                    <div class="text-[11px] portal-text-muted mt-0.5">
-                        Hasil & berkas digital
-                    </div>
-                </div>
+                </span>
+                <span class="flex-1 min-w-0">
+                    <span class="block text-xs portal-text-muted">Sertifikat</span>
+                    <span class="block font-bold portal-text">Lihat &amp; unduh</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 portal-text-muted group-hover:translate-x-0.5 transition"></i>
             </a>
-
-            <!-- Ubin 3: Riwayat Absen (2 + 1 melebar penuh di laptop & mobile, tidak ada lubang kosong) -->
-            <a href="{{ route('participant.profile') }}#riwayat"
-               class="portal-card p-4 hover:border-purple-300 dark:hover:border-purple-700 transition flex flex-row items-center justify-between sm:flex-col sm:items-start sm:justify-between lg:flex-row lg:items-center group col-span-2 md:col-span-1 lg:col-span-2">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
-                        <i data-lucide="history" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <div class="font-bold text-sm portal-text group-hover:text-[var(--primary)] transition">
-                            Riwayat Absen
-                        </div>
-                        <div class="text-[11px] portal-text-muted mt-0.5">
-                            {{ $myAttendances->count() }} kali hadir
-                        </div>
-                    </div>
-                </div>
-                <div class="text-xs font-semibold portal-text-muted group-hover:text-[var(--primary)] transition flex items-center gap-1">
-                    <span>Lihat</span>
-                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                </div>
-            </a>
-
-            <!-- Ubin 4: Bantuan WhatsApp (Hanya tampil di HP: md:hidden agar tidak duplikasi di desktop) -->
-            <a href="{{ $waHelpUrl }}"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="md:hidden portal-card p-4 hover:border-purple-300 transition flex flex-col justify-between group">
-                <div class="w-10 h-10 rounded-xl portal-icon-box flex items-center justify-center transition-transform group-hover:scale-105">
-                    <i data-lucide="message-circle" class="w-5 h-5"></i>
-                </div>
-                <div class="mt-3">
-                    <div class="font-bold text-sm portal-text group-hover:text-[var(--primary)] transition">
-                        Bantuan
-                    </div>
-                    <div class="text-[11px] portal-text-muted mt-0.5">
-                        Chat WhatsApp panitia
-                    </div>
-                </div>
-            </a>
-
-        </div>
+        </nav>
 
     </div>
 
     <!-- ========================================================= -->
-    <!-- 3. DAFTAR KEGIATAN SAYA                                   -->
+    <!-- 4. DAFTAR KEGIATAN SAYA                                   -->
     <!-- ========================================================= -->
     <section id="kegiatan-saya" aria-labelledby="heading-kegiatan-saya" class="space-y-3 pt-2">
         <div class="flex items-center justify-between">
@@ -370,14 +312,10 @@
         </div>
 
         @if($myEnrollments->isEmpty())
-            <div class="portal-card p-6 text-center border-dashed space-y-2">
-                <p class="text-xs sm:text-sm portal-text-muted">
-                    Anda belum mendaftar kegiatan bimtek atau sertifikasi apapun.
+            <div class="portal-card p-5 text-center border-dashed">
+                <p class="text-sm portal-text-muted">
+                    Anda belum mendaftar kegiatan apa pun. Pilih kegiatan pada daftar di bawah ini.
                 </p>
-                <a href="#kegiatan-dibuka" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl portal-btn-primary font-semibold text-xs shadow-xs">
-                    <span>Lihat kegiatan yang dibuka</span>
-                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
-                </a>
             </div>
         @else
             <div class="space-y-3">
@@ -493,53 +431,6 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- 4. BAGIAN MATERI KEGIATAN YANG DIIKUTI                     -->
-    <!-- ========================================================= -->
-    <section id="materi" aria-labelledby="heading-materi" class="space-y-3 pt-2">
-        <div class="flex items-center justify-between">
-            <h2 id="heading-materi" class="text-base sm:text-lg font-bold portal-text flex items-center gap-2">
-                <i data-lucide="book-open" class="w-4 h-4 portal-text-muted"></i>
-                <span>Materi Pelatihan</span>
-            </h2>
-        </div>
-
-        @php
-            $activeEnrollments = $myEnrollments->whereIn('status', [\App\Enums\EnrollmentStatus::Aktif, \App\Enums\EnrollmentStatus::Selesai]);
-        @endphp
-
-        @if($activeEnrollments->isEmpty())
-            <div class="portal-card p-5 text-center text-xs sm:text-sm portal-text-muted">
-                Materi pembelajaran otomatis terbuka setelah pendaftaran pelatihan Anda disetujui oleh panitia.
-            </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                @foreach($activeEnrollments as $actEn)
-                    @if($actEn->event)
-                        <div class="portal-card p-4 flex flex-col justify-between space-y-3">
-                            <div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider portal-badge-neutral px-2 py-0.5 rounded-full inline-block">
-                                    Kelas Terbuka
-                                </span>
-                                <h3 class="font-bold text-sm portal-text mt-1.5">
-                                    {{ $actEn->event->title }}
-                                </h3>
-                                <p class="text-[11px] portal-text-muted mt-1">
-                                    Akses file presentasi, modul fiqih sembelih, dan video pelatihan.
-                                </p>
-                            </div>
-
-                            <a href="{{ route('participant.event.materials', $actEn->event->slug) }}"
-                               class="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-xl portal-btn-outline font-semibold text-xs">
-                                <span>Lihat Materi Kelas &rarr;</span>
-                            </a>
-                        </div>
-                    @endif
-                @endforeach
-            </div>
-        @endif
-    </section>
-
-    <!-- ========================================================= -->
     <!-- 5. KATALOG KEGIATAN YANG DIBUKA (MENDAFTAR KEGIATAN BARU) -->
     <!-- ========================================================= -->
     <section id="kegiatan-dibuka" aria-labelledby="heading-kegiatan-dibuka" class="space-y-3 pt-2">
@@ -640,5 +531,51 @@
         </div>
     </section>
 
+    <!-- ========================================================= -->
+    <!-- 6. BAGIAN MATERI KEGIATAN YANG DIIKUTI                     -->
+    <!-- ========================================================= -->
+    <section id="materi" aria-labelledby="heading-materi" class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+            <h2 id="heading-materi" class="text-base sm:text-lg font-bold portal-text flex items-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4 portal-text-muted"></i>
+                <span>Materi Pelatihan</span>
+            </h2>
+        </div>
+
+        @php
+            $activeEnrollments = $myEnrollments->whereIn('status', [\App\Enums\EnrollmentStatus::Aktif, \App\Enums\EnrollmentStatus::Selesai]);
+        @endphp
+
+        @if($activeEnrollments->isEmpty())
+            <div class="portal-card p-5 text-center text-xs sm:text-sm portal-text-muted">
+                Materi pembelajaran otomatis terbuka setelah pendaftaran pelatihan Anda disetujui oleh panitia.
+            </div>
+        @else
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @foreach($activeEnrollments as $actEn)
+                    @if($actEn->event)
+                        <div class="portal-card p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider portal-badge-neutral px-2 py-0.5 rounded-full inline-block">
+                                    Kelas Terbuka
+                                </span>
+                                <h3 class="font-bold text-sm portal-text mt-1.5">
+                                    {{ $actEn->event->title }}
+                                </h3>
+                                <p class="text-[11px] portal-text-muted mt-1">
+                                    Akses file presentasi, modul fiqih sembelih, dan video pelatihan.
+                                </p>
+                            </div>
+
+                            <a href="{{ route('participant.event.materials', $actEn->event->slug) }}"
+                               class="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-xl portal-btn-outline font-semibold text-xs">
+                                <span>Lihat Materi Kelas &rarr;</span>
+                            </a>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+    </section>
 </div>
 @endsection

@@ -273,8 +273,9 @@
 
     <!-- ===================== MOBILE FIXED BOTTOM NAVIGATION (< 768px) ===================== -->
     <nav aria-label="Navigasi Menu HP"
-         class="md:hidden fixed bottom-0 left-0 right-0 z-40 portal-bottom-nav">
-        <div class="grid grid-cols-4 h-16 max-w-lg mx-auto items-center px-1">
+         class="md:hidden fixed bottom-0 left-0 right-0 z-40 portal-bottom-nav"
+         style="padding-bottom: env(safe-area-inset-bottom);">
+        <div class="grid grid-cols-5 h-16 max-w-lg mx-auto items-center px-1">
             @php
                 $activeTab = request()->route()?->getName();
             @endphp
@@ -286,7 +287,14 @@
                 <span class="text-[11px] mt-0.5">Beranda</span>
             </a>
 
-            <!-- 2. Absen (Lebih Menonjol) -->
+            <!-- 2. Sertifikat -->
+            <a href="{{ route('participant.certificates') }}"
+               class="flex flex-col items-center justify-center py-1 {{ str_starts_with($activeTab ?? '', 'participant.certificates') ? 'text-[var(--primary)] font-bold' : 'portal-text-muted hover:portal-text' }} transition">
+                <i data-lucide="award" class="w-5 h-5 {{ str_starts_with($activeTab ?? '', 'participant.certificates') ? 'stroke-[2.5]' : 'stroke-2' }}"></i>
+                <span class="text-[11px] mt-0.5">Sertifikat</span>
+            </a>
+
+            <!-- 3. Absen (Lebih Menonjol, di tengah) -->
             <a href="{{ route('attendance.absen') }}"
                class="flex flex-col items-center justify-center -mt-3 group">
                 <div class="w-12 h-12 rounded-full portal-btn-primary flex items-center justify-center shadow-md transition-transform group-active:scale-95 border-2 border-[var(--surface)] ring-2 ring-[var(--primary-soft)]">
@@ -295,13 +303,6 @@
                 <span class="text-[11px] mt-0.5 font-bold {{ str_starts_with($activeTab ?? '', 'attendance.') ? 'text-[var(--primary)]' : 'portal-text-muted' }}">
                     Absen
                 </span>
-            </a>
-
-            <!-- 3. Sertifikat -->
-            <a href="{{ route('participant.certificates') }}"
-               class="flex flex-col items-center justify-center py-1 {{ str_starts_with($activeTab ?? '', 'participant.certificates') ? 'text-[var(--primary)] font-bold' : 'portal-text-muted hover:portal-text' }} transition">
-                <i data-lucide="award" class="w-5 h-5 {{ str_starts_with($activeTab ?? '', 'participant.certificates') ? 'stroke-[2.5]' : 'stroke-2' }}"></i>
-                <span class="text-[11px] mt-0.5">Sertifikat</span>
             </a>
 
             <!-- 4. Materi -->
