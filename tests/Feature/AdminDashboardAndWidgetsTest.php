@@ -390,4 +390,48 @@ class AdminDashboardAndWidgetsTest extends TestCase
         // Label kedua event harus berbeda karena tanggalnya berbeda
         $this->assertNotEquals($data['labels'][0], $data['labels'][1]);
     }
+
+    public function test_admin_sidebar_groups_items_for_super_admin(): void
+    {
+        $superResponse = $this->actingAs($this->superAdmin)->get('/admin');
+        $superResponse->assertOk();
+        foreach (['Harian', 'Kegiatan', 'Konten', 'Pengaturan'] as $group) {
+            $superResponse->assertSee($group);
+        }
+        foreach ([
+            'Dasbor', 'Pendaftaran Kegiatan', 'Pembayaran', 'Sesi dan Presensi',
+            'Jadwal', 'Materi', 'Sertifikat', 'Program',
+            'Berita', 'Galeri', 'Pengurus', 'FAQ',
+            'Pengaturan Situs', 'Pengguna', 'Dokumen Hukum', 'Permintaan Data', 'Pengaturan Pembayaran',
+        ] as $itemLabel) {
+            $superResponse->assertSee($itemLabel);
+        }
+    }
+
+    public function test_admin_sidebar_hides_super_admin_settings_from_admin_kegiatan(): void
+    {
+        $kegiatanResponse = $this->actingAs($this->adminKegiatan)->get('/admin');
+        $kegiatanResponse->assertOk();
+        $kegiatanResponse->assertSee('Pendaftaran Kegiatan');
+        $kegiatanResponse->assertSee('Permintaan Data');
+        $kegiatanResponse->assertDontSee('Pengaturan Situs');
+        $kegiatanResponse->assertDontSee('Dokumen Hukum');
+        $kegiatanResponse->assertDontSee('Pengaturan Pembayaran');
+    }
+
+    public function test_admin_sidebar_limits_editor_konten_to_dashboard_and_content_group(): void
+    {
+        $editorResponse = $this->actingAs($this->editorKonten)->get('/admin');
+        $editorResponse->assertOk();
+        $editorResponse->assertSee('Dasbor');
+        $editorResponse->assertSee('Berita');
+        $editorResponse->assertSee('Galeri');
+        $editorResponse->assertSee('Pengurus');
+        $editorResponse->assertSee('FAQ');
+        $editorResponse->assertDontSee('Pendaftaran Kegiatan');
+        $editorResponse->assertDontSee('Pembayaran');
+        $editorResponse->assertDontSee('Sesi dan Presensi');
+        $editorResponse->assertDontSee('Pengaturan Situs');
+        $editorResponse->assertDontSee('Pengaturan Pembayaran');
+    }
 }

@@ -9,8 +9,7 @@
 
 @php
     if ($buttonText === null) {
-        $hasAnyOpen = \App\Models\Event::where('status', 'open')->get()->filter(fn ($e) => $e->canRegister())->isNotEmpty();
-        $buttonText = $hasAnyOpen ? 'Daftar Bimtek Sekarang' : 'Lihat Jadwal Kegiatan';
+        $buttonText = 'Jadwal Kegiatan';
     }
 @endphp
 

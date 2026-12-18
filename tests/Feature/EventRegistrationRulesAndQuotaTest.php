@@ -288,7 +288,7 @@ class EventRegistrationRulesAndQuotaTest extends TestCase
 
         $response = $this->get(route('home'));
         $response->assertStatus(200);
-        $response->assertSee('Lihat Jadwal Kegiatan');
+        $response->assertSee('Jadwal Kegiatan');
         $response->assertDontSee('Daftar Bimtek Sekarang');
     }
 

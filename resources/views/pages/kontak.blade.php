@@ -30,7 +30,7 @@
                         <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                         Sekretariat Daerah
                     </span>
-                    <h2 class="font-heading font-extrabold text-3xl text-slate-800 dark:text-white mb-4">
+                    <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-slate-800 dark:text-white mb-4">
                         Pusat Koordinasi &amp; Layanan Umat
                     </h2>
                     <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
@@ -40,11 +40,11 @@
 
                 <div class="space-y-4">
                     @if(setting('office_address'))
-                    <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                    <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
                         <div class="w-12 h-12 bg-brand-light dark:bg-brand-hero-dark/60 rounded-xl flex items-center justify-center text-brand dark:text-brand-dark flex-shrink-0">
                             <i data-lucide="home" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Alamat Sekretariat</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5">
                                 {{ setting('office_address') }}
@@ -55,11 +55,11 @@
                     @endif
 
                     @if(setting('office_hours'))
-                    <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                    <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
                         <div class="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center text-amber-500 flex-shrink-0">
                             <i data-lucide="clock" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Hari &amp; Jam Layanan</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5">
                                 {{ setting('office_hours') }}
@@ -70,11 +70,11 @@
                     @endif
 
                     @if(setting('sk_legalitas'))
-                    <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                    <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
                         <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-500 flex-shrink-0">
                             <i data-lucide="shield-check" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Dasar Hukum &amp; SK</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5">
                                 {{ setting('sk_legalitas') }}
@@ -85,11 +85,11 @@
                     @endif
 
                     @if(setting('whatsapp_number'))
-                    <a href="{{ setting_wa_link() }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 hover:border-brand-accent/50 dark:hover:border-brand-dark-accent/50 transition-colors">
+                    <a href="{{ setting_wa_link() }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 hover:border-brand-accent/50 dark:hover:border-brand-dark-accent/50 transition-colors">
                         <div class="w-12 h-12 bg-brand-accent-light dark:bg-brand-hero-dark rounded-xl flex items-center justify-center text-brand-accent dark:text-brand-dark-accent flex-shrink-0">
                             <i data-lucide="message-square" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">WhatsApp Resmi Utama</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5 flex items-center gap-2">
                                 {{ setting_wa_display('whatsapp_number') }}
@@ -101,11 +101,11 @@
                     @endif
 
                     @if(setting('whatsapp_secondary'))
-                    <a href="{{ setting_wa_link(null, 'whatsapp_secondary') }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 hover:border-brand-accent/50 dark:hover:border-brand-dark-accent/50 transition-colors">
+                    <a href="{{ setting_wa_link(null, 'whatsapp_secondary') }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 hover:border-brand-accent/50 dark:hover:border-brand-dark-accent/50 transition-colors">
                         <div class="w-12 h-12 bg-brand-light dark:bg-brand-hero-dark/60 rounded-xl flex items-center justify-center text-brand dark:text-brand-dark flex-shrink-0">
                             <i data-lucide="phone-call" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">WhatsApp Cadangan</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5 flex items-center gap-2">
                                 {{ setting_wa_display('whatsapp_secondary') }}
@@ -117,14 +117,14 @@
                     @endif
 
                     @if(setting('admin_email'))
-                    <div class="flex items-start gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
+                    <div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700">
                         <div class="w-12 h-12 bg-brand-light dark:bg-brand-hero-dark/60 rounded-xl flex items-center justify-center text-brand dark:text-brand-dark flex-shrink-0">
                             <i data-lucide="mail" class="w-6 h-6"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Email Resmi</div>
                             <div class="font-heading font-bold text-base text-slate-800 dark:text-white mt-0.5">
-                                <a href="mailto:{{ setting('admin_email') }}" class="hover:underline">
+                                <a href="mailto:{{ setting('admin_email') }}" class="hover:underline break-all">
                                     {{ setting('admin_email') }}
                                 </a>
                             </div>
@@ -137,7 +137,7 @@
 
             <!-- Right Form Kirim Pesan -->
             <div data-aos="fade-left">
-                <div class="p-8 sm:p-10 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-soft">
+                <div class="p-5 sm:p-10 rounded-3xl bg-slate-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-soft">
                     <h3 class="font-heading font-extrabold text-2xl text-slate-800 dark:text-white mb-2">Kirim Pesan Cepat</h3>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6">
                         Tinggalkan pesan Anda, pengurus DPD JULEHA Brebes akan segera merespons via WhatsApp atau email.

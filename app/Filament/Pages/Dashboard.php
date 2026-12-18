@@ -6,6 +6,12 @@ use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
 {
+    protected static ?string $navigationLabel = 'Dasbor';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Harian';
+
+    protected static ?int $navigationSort = 1;
+
     /**
      * Return responsive column counts for the dashboard grid.
      * 1 column on mobile (< 768px), 2 columns on desktop (>= 768px).

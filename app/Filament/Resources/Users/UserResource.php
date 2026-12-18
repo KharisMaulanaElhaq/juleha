@@ -32,8 +32,7 @@ class UserResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Pengaturan';
 
-    // Diposisikan di atas Pengaturan Situs (sort 1)
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 2;
 
     /**
      * Hanya Super Admin yang berhak melihat menu dan mengakses resource ini.

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Jadwal Bimbingan Teknis (Bimtek) Juru Sembelih Halal Brebes')
-@section('meta_description', 'Daftar jadwal bimbingan teknis (bimtek) dan pelatihan juru sembelih halal DPD JULEHA Kabupaten Brebes.')
+@section('title', 'Jadwal Kegiatan – ' . setting('site_name', 'DPD JULEHA Kabupaten Brebes'))
+@section('meta_description', 'Daftar jadwal kegiatan, bimbingan teknis (bimtek), dan pelatihan juru sembelih halal DPD JULEHA Kabupaten Brebes.')
 
 @section('content')
 <!-- ===================== HERO BIMTEK ===================== -->
@@ -12,7 +12,7 @@
             Pelatihan &amp; Bimtek
         </span>
         <h1 class="font-heading font-extrabold text-2xl sm:text-4xl md:text-5xl text-white mb-3 sm:mb-4 leading-tight" data-aos="fade-up" data-aos-delay="100">
-            Jadwal Bimbingan Teknis JULEHA
+            Jadwal Kegiatan
         </h1>
         <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base md:text-lg leading-relaxed line-clamp-3 sm:line-clamp-none" data-aos="fade-up" data-aos-delay="200">
             Tingkatkan pemahaman fiqih sembelih, pengasahan bilah, dan teknik perlakuan ihsan terhadap hewan melalui bimtek terdekat di Kabupaten Brebes.

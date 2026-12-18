@@ -18,7 +18,7 @@ class ProgramResource extends Resource
 {
     protected static ?string $model = Program::class;
 
-    protected static ?string $navigationLabel = 'Program Kerja';
+    protected static ?string $navigationLabel = 'Program';
 
     protected static ?string $modelLabel = 'Program Kerja';
 
@@ -28,7 +28,7 @@ class ProgramResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Kegiatan';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {
