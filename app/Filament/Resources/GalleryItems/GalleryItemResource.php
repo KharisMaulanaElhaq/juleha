@@ -18,7 +18,7 @@ class GalleryItemResource extends Resource
 {
     protected static ?string $model = GalleryItem::class;
 
-    protected static ?string $navigationLabel = 'Galeri Foto';
+    protected static ?string $navigationLabel = 'Galeri';
 
     protected static ?string $modelLabel = 'Dokumentasi Foto';
 

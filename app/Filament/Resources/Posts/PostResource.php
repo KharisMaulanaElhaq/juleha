@@ -18,7 +18,7 @@ class PostResource extends Resource
 {
     protected static ?string $model = Post::class;
 
-    protected static ?string $navigationLabel = 'Berita & Edukasi';
+    protected static ?string $navigationLabel = 'Berita';
 
     protected static ?string $modelLabel = 'Artikel / Berita';
 

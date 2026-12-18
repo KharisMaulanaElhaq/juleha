@@ -143,14 +143,14 @@
                     <div class="px-4 pb-4 pt-1 space-y-3.5 border-t portal-border bg-white dark:bg-slate-900/60">
                         @if($allowEmail)
                             <!-- Segmented Tabs Masuk / Buat Akun -->
-                            <div class="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold" role="tablist">
+                            <div class="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-semibold" role="tablist">
                                 <button type="button" 
                                         id="tab-btn-login"
                                         onclick="switchEmailTab('login')"
                                         role="tab" 
                                         aria-selected="true"
                                         aria-controls="pane-email-login"
-                                        class="flex-1 py-1.5 px-3 rounded-md transition text-slate-800 dark:text-white bg-white dark:bg-slate-700 shadow-xs">
+                                        class="flex-1 py-2.5 px-3 rounded-md transition text-slate-800 dark:text-white bg-white dark:bg-slate-700 shadow-xs">
                                     Masuk
                                 </button>
                                 <button type="button" 
@@ -159,7 +159,7 @@
                                         role="tab" 
                                         aria-selected="false"
                                         aria-controls="pane-email-register"
-                                        class="flex-1 py-1.5 px-3 rounded-md transition text-slate-500 dark:text-slate-400 hover:text-slate-800">
+                                        class="flex-1 py-2.5 px-3 rounded-md transition text-slate-500 dark:text-slate-400 hover:text-slate-800">
                                     Buat akun
                                 </button>
                             </div>
@@ -186,7 +186,7 @@
                                             </label>
                                             <button type="button" 
                                                     onclick="toggleForgotPassword()" 
-                                                    class="text-[11px] text-[var(--primary)] hover:underline focus:outline-none">
+                                                    class="text-xs py-1.5 text-[var(--primary)] hover:underline focus:outline-none">
                                                 Lupa kata sandi?
                                             </button>
                                         </div>

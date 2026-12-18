@@ -84,6 +84,13 @@
             } else if (savedScale === 'xlarge') {
                 document.documentElement.classList.add('text-scale-xlarge');
             }
+
+            // Lewati preloader jika sudah pernah tampil di sesi ini
+            try {
+                if (sessionStorage.getItem('juleha_preloader_seen')) {
+                    document.documentElement.classList.add('preloader-seen');
+                }
+            } catch (e) {}
         })();
 
         // Fungsi Global untuk Mengubah Skala Tulisan

@@ -46,42 +46,14 @@
                     Dewan Pengurus Daerah Juru Sembelih Halal (DPD JULEHA) Kabupaten Brebes berkomitmen mengedukasi dan membina para juru sembelih agar proses penyembelihan hewan memenuhi rukun syariat Islam, memperhatikan perikehewanan, dan menghasilkan daging yang aman serta higienis.
                 </p>
 
-                <!-- CTA Actions (Mobile: 1 tombol full-width + link teks di bawahnya) -->
-                <div class="sm:hidden space-y-3 mb-8" data-aos="fade-up" data-aos-delay="300">
-                    @if($hasOpenEvents ?? false)
-                        <a href="{{ route('bimtek.index') }}" class="btn-primary w-full justify-center text-sm py-3.5 shadow-lg flex items-center gap-2">
-                            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                            <span>Daftar Bimtek Sekarang</span>
-                        </a>
-                    @else
-                        <a href="{{ route('bimtek.index') }}" class="btn-primary w-full justify-center text-sm py-3.5 shadow-lg flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-4 h-4"></i>
-                            <span>Lihat Jadwal Kegiatan</span>
-                        </a>
-                    @endif
-                    <div class="text-center">
-                        <a href="{{ route('program.index') }}" class="text-xs text-slate-300 hover:text-white underline underline-offset-4 font-medium transition inline-flex items-center gap-1">
-                            <span>Pelajari Program Kerja</span>
-                            <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Desktop CTA: Tombol berdampingan -->
-                <div class="hidden sm:flex flex-wrap gap-4 mb-10" data-aos="fade-up" data-aos-delay="300">
-                    @if($hasOpenEvents ?? false)
-                        <a href="{{ route('bimtek.index') }}" class="btn-primary text-base py-3.5 px-7">
-                            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-                            <span>Daftar Bimtek Sekarang</span>
-                        </a>
-                    @else
-                        <a href="{{ route('bimtek.index') }}" class="btn-primary text-base py-3.5 px-7">
-                            <i data-lucide="calendar" class="w-5 h-5"></i>
-                            <span>Lihat Jadwal Kegiatan</span>
-                        </a>
-                    @endif
-                    <a href="{{ route('program.index') }}" class="btn-outline text-base py-3.5 px-7">
-                        <i data-lucide="compass" class="w-5 h-5"></i>
+                <!-- CTA Actions: Satu tombol utama (Jadwal Kegiatan) & satu tautan sekunder (Pelajari Program) -->
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4 mb-8 sm:mb-10" data-aos="fade-up" data-aos-delay="300">
+                    <a href="{{ route('bimtek.index') }}" class="btn-primary w-full sm:w-auto justify-center text-sm sm:text-base py-3.5 px-7 shadow-lg whitespace-nowrap">
+                        <i data-lucide="calendar" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
+                        <span>Jadwal Kegiatan</span>
+                    </a>
+                    <a href="{{ route('program.index') }}" class="btn-outline w-full sm:w-auto justify-center text-sm sm:text-base py-3.5 px-7 whitespace-nowrap">
+                        <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
                         <span>Pelajari Program</span>
                     </a>
                 </div>
@@ -160,11 +132,6 @@
         </div>
     </div>
 </section>
-
-<!-- ===================== CTA BANNER BIMTEK (Desktop only, agar tidak duplikat di HP) ===================== -->
-<div class="hidden md:block">
-    <x-cta variant="banner" />
-</div>
 
 <!-- ===================== RINGKASAN PROFIL DPD ===================== -->
 <section id="profil-singkat" class="section-padding bg-white dark:bg-slate-900">

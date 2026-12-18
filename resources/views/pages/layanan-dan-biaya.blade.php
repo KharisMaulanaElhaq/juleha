@@ -54,8 +54,67 @@
         </div>
 
         @if($openEvents->isNotEmpty())
-            <!-- Tabel Responsif -->
-            <div class="overflow-x-auto rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm" data-aos="fade-up">
+            <!-- Kartu (Mobile) -->
+            <div class="md:hidden space-y-4" data-aos="fade-up">
+                @foreach($openEvents as $event)
+                    <article class="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand/10 text-brand dark:text-brand-dark border border-brand/20">
+                            {{ $event->type?->label() ?? 'Kegiatan' }}
+                        </span>
+                        <h3 class="mt-3 font-heading font-bold text-lg leading-snug text-slate-800 dark:text-white">
+                            <a href="{{ route('bimtek.show', $event->slug) }}" class="hover:text-brand transition">
+                                {{ $event->title }}
+                            </a>
+                        </h3>
+
+                        <dl class="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                            <div class="flex items-start gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400"></i>
+                                <dt class="sr-only">Jadwal</dt>
+                                <dd>{{ $event->starts_at?->translatedFormat('d M Y, H:i') }} WIB</dd>
+                            </div>
+                            @if($event->location)
+                                <div class="flex items-start gap-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400"></i>
+                                    <dt class="sr-only">Lokasi</dt>
+                                    <dd class="min-w-0">{{ $event->location }}</dd>
+                                </div>
+                            @endif
+                        </dl>
+
+                        <div class="mt-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4">
+                            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Biaya Pendaftaran</div>
+                            <div class="mt-0.5 font-heading font-extrabold text-xl text-slate-800 dark:text-white">
+                                {{ $event->formattedFee() }}
+                            </div>
+                            @if($event->fee_note)
+                                <div class="text-xs text-amber-600 dark:text-amber-400 mt-0.5">{{ $event->fee_note }}</div>
+                            @endif
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <span class="font-medium text-slate-700 dark:text-slate-200">Termasuk:</span>
+                                {{ $event->fee_description ?: 'Sertifikat pelatihan, materi pembekalan, bimbingan fiqih & praktik' }}
+                            </p>
+                        </div>
+
+                        <div class="mt-4">
+                            @if($event->hasUnsetFee())
+                                <a href="{{ route('bimtek.show', $event->slug) }}" class="btn-outline w-full justify-center text-sm py-3 inline-flex items-center gap-2">
+                                    <span>Detail Kegiatan</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </a>
+                            @else
+                                <a href="{{ route('bimtek.daftar', $event->slug) }}" class="btn-primary w-full justify-center text-sm py-3 inline-flex items-center gap-2 shadow-sm">
+                                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                    <span>Daftar Sekarang</span>
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <!-- Tabel (Tablet & Desktop) -->
+            <div class="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm" data-aos="fade-up">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-100 dark:bg-slate-900/80 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider border-b border-gray-200 dark:border-slate-800">
                         <tr>
