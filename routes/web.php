@@ -25,6 +25,7 @@ use App\Models\GalleryItem;
 use App\Models\Post;
 use App\Models\Program;
 use App\Models\Setting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -369,8 +370,16 @@ Route::get('/hukum/{slug}/riwayat', [LegalDocumentPublicController::class, 'hist
 Route::get('/hak-data', [DataRequestController::class, 'create'])->name('data-rights.create');
 Route::post('/hak-data', [DataRequestController::class, 'store'])->middleware('throttle:5,60')->name('data-rights.store');
 
-// Eksekusi Migrasi Database & Pembersihan Cache
-Route::get('/jalankan-migrasi', function () {
+// Eksekusi Migrasi Database & Pembersihan Cache (khusus Super Admin aktif)
+Route::get('/jalankan-migrasi', function (Request $request) {
+    $user = $request->user();
+
+    if (! $user) {
+        return redirect()->guest(route('filament.admin.auth.login'));
+    }
+
+    abort_unless($user->isSuperAdmin() && $user->isActive(), 403);
+
     Artisan::call('migrate', ['--force' => true]);
     $out = Artisan::output();
 
