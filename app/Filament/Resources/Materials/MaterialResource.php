@@ -18,7 +18,7 @@ class MaterialResource extends Resource
 {
     protected static ?string $model = Material::class;
 
-    protected static ?string $navigationLabel = 'Materi Pembelajaran';
+    protected static ?string $navigationLabel = 'Materi';
 
     protected static ?string $modelLabel = 'Materi Pembelajaran';
 
@@ -28,7 +28,7 @@ class MaterialResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Kegiatan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 2;
 
     public static function canViewAny(): bool
     {

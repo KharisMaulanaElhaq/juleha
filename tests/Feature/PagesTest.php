@@ -24,7 +24,7 @@ class PagesTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('JULEHA');
         $response->assertSee('Kabupaten Brebes');
-        $response->assertSee('Daftar Bimtek');
+        $response->assertSee('Jadwal Kegiatan');
     }
 
     public function test_tentang_page_loads_successfully(): void
@@ -40,7 +40,7 @@ class PagesTest extends TestCase
     {
         $response = $this->get('/pengurus');
         $response->assertStatus(200);
-        $response->assertSee('Struktur Pengurus');
+        $response->assertSee('Susunan Pengurus');
     }
 
     public function test_program_index_page_loads_successfully(): void

@@ -18,7 +18,7 @@ class BoardMemberResource extends Resource
 {
     protected static ?string $model = BoardMember::class;
 
-    protected static ?string $navigationLabel = 'Struktur Pengurus';
+    protected static ?string $navigationLabel = 'Pengurus';
 
     protected static ?string $modelLabel = 'Pengurus';
 

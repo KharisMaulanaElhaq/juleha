@@ -41,7 +41,61 @@ body, html {
   padding: 0;
 }
 
+/* ---- Responsive & UX safeguards ---- */
 
+/* Cegah isi grid/flex (mis. email atau URL panjang) mendorong kolom melebihi layar */
+main .grid > * {
+  min-width: 0;
+}
+
+main a[href^="mailto:"],
+main a[href^="http"]:not([class*="btn"]) {
+  overflow-wrap: anywhere;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+/* Cegah iOS Safari auto-zoom saat fokus ke kolom isian di layar kecil */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Area sentuh nyaman & umpan balik tap di perangkat sentuh */
+a,
+button,
+[role="button"],
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Hormati preferensi pengguna yang meminimalkan animasi */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Anchor tidak tertutup navbar fixed saat melompat ke section */
+[id] {
+  scroll-margin-top: 5.5rem;
+}
 
 body {
   font-family: 'Inter', sans-serif;
@@ -72,9 +126,14 @@ h1, h2, h3, h4, h5, h6 {
   transition: opacity 0.6s, visibility 0.6s;
 }
 
-#preloader.hidden {
+#preloader.hidden,
+.preloader-seen #preloader {
   opacity: 0;
   visibility: hidden;
+}
+
+.preloader-seen #preloader {
+  transition: none;
 }
 
 .topbar {
@@ -132,8 +191,14 @@ h1, h2, h3, h4, h5, h6 {
   background: #ad8df6;
 }
 
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link.is-active::after,
+.nav-link[aria-expanded="true"]::after {
   width: 100%;
+}
+
+.nav-link[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
 }
 
 /* Hero Section */

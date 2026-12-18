@@ -17,7 +17,7 @@ class EventSessionResource extends Resource
 {
     protected static ?string $model = EventSession::class;
 
-    protected static ?string $navigationLabel = 'Sesi & Presensi';
+    protected static ?string $navigationLabel = 'Sesi dan Presensi';
 
     protected static ?string $modelLabel = 'Sesi Pelatihan';
 
@@ -25,9 +25,9 @@ class EventSessionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQrCode;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kegiatan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Harian';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     public static function canViewAny(): bool
     {

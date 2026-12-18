@@ -18,7 +18,7 @@ class FaqResource extends Resource
 {
     protected static ?string $model = Faq::class;
 
-    protected static ?string $navigationLabel = 'Tanya Jawab';
+    protected static ?string $navigationLabel = 'FAQ';
 
     protected static ?string $modelLabel = 'FAQ';
 

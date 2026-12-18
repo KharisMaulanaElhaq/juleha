@@ -13,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Navigation\NavigationItem;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
@@ -54,6 +55,20 @@ class ManageSettings extends Page implements HasForms
 
         // Hanya Super Admin yang berhak melihat dan mengubah pengaturan situs
         return $user && $user->role === 'super_admin';
+    }
+
+    /**
+     * @return array<NavigationItem>
+     */
+    public static function getNavigationItems(): array
+    {
+        return array_map(
+            fn (NavigationItem $item): NavigationItem => $item->isActiveWhen(
+                fn (): bool => request()->routeIs(static::getNavigationItemActiveRoutePattern())
+                    && request()->query('tab') !== 'pengaturan-pembayaran'
+            ),
+            parent::getNavigationItems(),
+        );
     }
 
     public function mount(): void
@@ -176,6 +191,7 @@ class ManageSettings extends Page implements HasForms
             ->components([
                 Tabs::make('Pengaturan Situs DPD JULEHA')
                     ->persistTab()
+                    ->persistTabInQueryString('tab')
                     ->id('settings-tabs')
                     ->tabs([
                         // Tab 1: Kontak & Sekretariat
@@ -557,6 +573,8 @@ class ManageSettings extends Page implements HasForms
 
                         // Tab 9: Pengaturan Pembayaran
                         Tab::make('Pengaturan Pembayaran')
+                            ->id('pengaturan-pembayaran')
+                            ->key('pengaturan-pembayaran')
                             ->icon('heroicon-o-credit-card')
                             ->schema([
                                 Placeholder::make('sandbox_mode_badge')

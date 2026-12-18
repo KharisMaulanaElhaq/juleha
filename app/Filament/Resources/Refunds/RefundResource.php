@@ -24,9 +24,9 @@ class RefundResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptRefund;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kegiatan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Harian';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     public static function canViewAny(): bool
     {
@@ -65,4 +65,3 @@ class RefundResource extends Resource
         ];
     }
 }
-
