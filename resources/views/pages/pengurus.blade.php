@@ -90,9 +90,9 @@
             subtitle="Pimpinan pelaksana harian DPD Juru Sembelih Halal Kabupaten Brebes."
         />
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="flex flex-wrap justify-center gap-6">
             @forelse ($pimpinanHarian as $bph)
-                <div class="rounded-3xl bg-white dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 shadow-soft overflow-hidden flex flex-col justify-between transition-all hover:shadow-md hover:border-brand/30 dark:hover:border-brand-dark/30 group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 75 }}">
+                <div class="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] rounded-3xl bg-white dark:bg-slate-800 border border-gray-200/80 dark:border-slate-700 shadow-soft overflow-hidden flex flex-col justify-between transition-all hover:shadow-md hover:border-brand/30 dark:hover:border-brand-dark/30 group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 75 }}">
                     <div class="w-full flex flex-col items-center p-6 sm:p-7">
                         <!-- Wadah Foto Profil Instagram-Style (Bulat Proporsional) -->
                         <div class="relative mb-5 flex flex-col items-center">
@@ -138,7 +138,7 @@
                     </div>
                 </div>
             @empty
-                <div class="col-span-full text-center py-8 text-slate-500 text-sm">
+                <div class="w-full text-center py-8 text-slate-500 text-sm">
                     Data pengurus harian belum tersedia.
                 </div>
             @endforelse
