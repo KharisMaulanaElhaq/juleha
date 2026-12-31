@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\BoardMembers\Pages\CreateBoardMember;
 use App\Models\BoardMember;
 use App\Models\Setting;
 use App\Models\User;
 use App\Policies\BoardMemberPolicy;
 use Database\Seeders\BoardMemberSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class OfficialBoardMembersTest extends TestCase
@@ -216,5 +219,29 @@ class OfficialBoardMembersTest extends TestCase
         $this->assertFalse($policy->viewAny($participant));
         $this->assertFalse($policy->create($participant));
         $this->assertFalse($policy->viewAny($inactiveAdmin));
+    }
+
+    public function test_new_division_added_from_form_can_be_saved(): void
+    {
+        $superAdmin = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN, 'is_active' => true]);
+
+        Livewire::actingAs($superAdmin)
+            ->test(CreateBoardMember::class)
+            ->fillForm([
+                'group' => BoardMember::GROUP_BIDANG,
+                'name' => 'Pengurus Uji',
+            ])
+            ->callAction(
+                TestAction::make('createOption')->schemaComponent('division'),
+                ['new_division' => 'Bidang Informasi & Teknologi'],
+            )
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('board_members', [
+            'name' => 'Pengurus Uji',
+            'group' => BoardMember::GROUP_BIDANG,
+            'division' => 'Bidang Informasi & Teknologi',
+        ]);
     }
 }
