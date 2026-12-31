@@ -66,7 +66,7 @@ class BoardMemberForm
 
                         Select::make('division')
                             ->label('Nama Bidang')
-                            ->options(function () {
+                            ->options(function (?string $state) {
                                 $defaults = [
                                     'Bidang Pendidikan' => 'Bidang Pendidikan',
                                     "Bidang Da'wah" => "Bidang Da'wah",
@@ -84,13 +84,17 @@ class BoardMemberForm
                                     ->pluck('division', 'division')
                                     ->toArray();
 
-                                return array_merge($defaults, $fromDb);
+                                // Bidang baru dari tombol + belum ada di database, jadi sertakan agar lolos validasi.
+                                $selected = filled($state) ? [$state => $state] : [];
+
+                                return array_merge($defaults, $fromDb, $selected);
                             })
                             ->searchable()
                             ->createOptionForm([
                                 TextInput::make('new_division')
                                     ->label('Nama Bidang Baru')
                                     ->required()
+                                    ->maxLength(255)
                                     ->placeholder('Contoh: Bidang Advokasi & Hukum'),
                             ])
                             ->createOptionUsing(fn (array $data): string => $data['new_division'])
